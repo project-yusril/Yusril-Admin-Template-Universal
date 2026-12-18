@@ -4,6 +4,10 @@
 
 **Runtime:** `config/yatu.php` memakai `YATU_LOGIN_RATE_LIMIT` (awal `5`, rentang 1–60) dan `YATU_DEMO_SEED_ENABLED` (awal `false`, aktif eksplisit saat seed). Default dan rentang berbeda di tabel target tidak berlaku pada snapshot ini. `config/dashboards.php` mendefinisikan [lima entri](dashboards.md#registri-runtime) dengan flag `enabled`; preset Showcase/Extended belum dibaca runtime. Lihat [deployment](deployment.md) untuk port lokal dan konfigurasi pengujian nyata.
 
+## Disk unggahan RAG runtime
+
+`YATU_RAG_UPLOAD_ROOT` opsional, dibaca dari `config/filesystems.php` untuk root disk lokal `rag_uploads`. Jika tidak diatur, dipakai `storage/app/rag-uploads`. Wrapper workstation menetapkan `%LOCALAPPDATA%\YATU\rag-uploads-development` atau `rag-uploads-testing` sesuai target. Pada CI/mesin lain gunakan direktori yang terisolasi per lingkungan, tidak di web root, tidak disinkronkan, dan hanya dapat ditulis runtime yang berwenang. Disk memakai visibilitas privat dan `serve=false`; jangan menambahnya ke symlink web. Batas 4.096 byte ditetapkan oleh aplikasi, bukan variabel lingkungan. Lihat [runbook](deployment.md#postgresql-lokal-di-workstation-yusril) dan [kontrol akses](security.md#unggahan-dan-riwayat-rag-runtime).
+
 ## Cara membaca kontrak
 
 Setiap baris memuat satu variabel, default `.env.example`, tujuan `config('…')` dan pemeriksaan pada saat boot/deploy. `kosong` berarti contoh tidak menyediakan nilai; bukan kata sandi atau model bawaan. `null` tanpa kutip pada dotenv berarti tanpa kredensial. `bool` hanya menerima literal `true`/`false`, bukan truthiness string. Rentang inklusif, dimensi dalam px, timeout dalam detik. Tolak nilai yang tidak valid dengan **nama kunci**, tanpa nilainya; jangan diam-diam mengganti input salah dengan default. Variabel bawaan lain dari Laravel versi yang dipilih tetap dipertahankan.

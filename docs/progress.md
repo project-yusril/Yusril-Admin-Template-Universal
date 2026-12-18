@@ -1,6 +1,6 @@
 # Status implementasi dan serah terima
 
-**Snapshot Task 13, 18 Desember 2026.** Irisan Laravel memiliki [lima template aktif](dashboards.md#registri-runtime), Preview baca-saja, halaman awal per akun, editor Custom dengan layout privat, dan pencarian sumber RAG lokal. Task 10–13 melanjutkan baseline `e71bff7`. Ini bukan rilis 1.0.0. [Peta dokumen](README.md) mengarahkan ke kontrak desain; [handoff Task 14](handoff.md#task-14-berikutnya-unggah-teks-dan-pratinjau-chunk-rag) memuat prioritas dan langkah reproduksi.
+**Snapshot Task 15, 18 Desember 2026.** Irisan Laravel memiliki [lima template aktif](dashboards.md#registri-runtime), Preview baca-saja, halaman awal per akun, editor Custom dengan layout privat, pencarian sumber RAG lokal, dan unggah teks privat dengan riwayat versi terpisah. Ini bukan rilis 1.0.0. [Peta dokumen](README.md) mengarahkan ke kontrak desain; [handoff](handoff.md) memuat reproduksi dan [usulan Task 16](handoff.md#task-16-berikutnya-pemeriksaan-integritas-unggahan-rag).
 
 **Arti status:** `SPEK` = ada kontrak tertulis, belum ada kode aplikasi; `PROTOTIPE` = contoh lokal, bukan endpoint rilis; `TERUJI` hanya boleh diberikan untuk kombinasi fitur/revisi/peran/lingkungan yang ada bukti. Hasil task 1 membuktikan infrastruktur lokal saja, bukan kelulusan checklist rilis Laravel.
 
@@ -12,7 +12,7 @@
 | SHELL | `/dashboard/overview`, galeri, Preview | akun login | Blade, Tailwind, Alpine dari Livewire | Kerangka awal **TERUJI** (Task 5). Galeri memiliki panel detail; pencarian global, customizer dan pemilih locale belum tersedia. |
 | GAL | `/dashboard/templates` | auth, `dashboards.{slug}.view` + entri aktif | registry dan favorites | **TERUJI** pada 5 kartu (Task 6, 10–12). Pencarian, kategori, sort, grid/list dan favorit per akun lulus. Thumbnail SVG lokal; galeri 12/37, search asinkron dan pagination belum siap. |
 | APPLY | `POST /dashboard/templates/{slug}/apply`, `/dashboards/{slug}` | pemilik preferensi + izin target terkini | preferences, audit_logs | **TERUJI** (Task 8): Review/Cancel, perubahan idempoten, penolakan tab basi, audit gagal rollback, login ulang lintas akun dan fallback Overview. API v1 belum tersedia. |
-| RAG / LLM | `/dashboards/rag-llm`, `/dashboards/rag-llm/sources/{document}/{version}/{ordinal}` | `dashboards.rag-llm.view` dan owner scope server | `demo_documents`, `demo_document_chunks` | Preview **TERUJI**: filter nama/status, pencarian keyword top-k, dan detail versi sumber siap. 14 halaman, upload, retrieval semantik, chat, stream dan job masih target. |
+| RAG / LLM | [Rute RAG runtime](dashboards.md#rute-rag-runtime) | `dashboards.rag-llm.view`, `dashboards.rag-llm.upload` untuk unggah/riwayat/pratinjau potongan, dan owner scope server | `demo_documents`, `demo_document_chunks`, `rag_text_uploads` dan disk privat | **TERUJI:** filter nama/status, pencarian keyword top-k, detail sumber siap, unggah teks privat, riwayat versi, dan pratinjau potongan yang belum dapat dicari. 14 halaman, retrieval semantik, chat, stream dan job masih target. |
 | SHOP | `/dashboards/ecommerce` | `dashboards.ecommerce.view`; fixture toko bersama yang sintetis | `demo_products`, `demo_orders`, item, pembayaran, refund | Preview **TERUJI**: invoice/refund/stok, omzet, kas, AOV dan unit retur. Checkout/refund tulis belum ada. |
 | DL | `/dashboards/deep-learning` | `dashboards.deep-learning.view`; fixture sintetis bersama | `demo_learning_datasets`, `demo_learning_runs`, `demo_learning_epochs` | Preview **TERUJI** (Task 10): `bentuk-v1`, dua run, grafik loss dan tabel epoch, detail checkpoint. Tidak ada training, unduhan model atau telemetri GPU. |
 | ACAD | `/dashboards/academic` | `dashboards.academic.view`; fixture jadwal bersama | `demo_academic_classes`, `demo_academic_enrollments` | Preview **TERUJI**: filter semester/prodi, ringkasan dan simulasi bentrok. Belum ada penyimpanan jadwal, izin per semester atau ekspor. |
@@ -27,7 +27,7 @@
 - Pemeriksaan sesi dokumentasi: `Get-Location`, `git rev-parse --show-toplevel`, `Get-Command` untuk CLI, `composer --version`, `node --version`, `npm.cmd --version`, `php -r "echo implode(', ', PDO::getAvailableDrivers());"`. Sesi dokumentasi belum terhubung ke database. Hasil koneksi baru dicatat pada task 1 di bawah.
 - [Referensi](references.md) mencatat pembacaan tujuh README, keputusan yang dipakai dan yang ditolak. Pustaka eksternal tidak menjadi dependency produksi; konten README bukan audit paket.
 - Katalog dashboard/modul/UI dicocokkan dengan daftar masukan; enam fixture domain dan lima event dibedakan dari hasil eksekusi. Manual penerimaan lengkap ada di [testing](testing.md).
-- Instalasi, build, migrasi dan uji browser aplikasi dicatat pada Task 2–13 di bawah. Belum ada benchmark performa rilis atau audit WCAG penuh.
+- Instalasi, build, migrasi dan uji browser aplikasi dicatat pada Task 2–15 di bawah. Belum ada benchmark performa rilis atau audit WCAG penuh.
 
 ### Bukti yang tersedia untuk paket dokumentasi
 
@@ -142,4 +142,32 @@ Tiga co-worker menangani query, tampilan dan tes fitur secara paralel. Integrato
 
 Bukti: [hasil pencarian](evidence/preview-task-13/rag-search-320x800.png) dan [detail sumber](evidence/preview-task-13/rag-source-320x800.png).
 
-**Batasan:** Pencarian leksikal, bukan embedding, dan berlaku pada seluruh sumber siap milik akun, terpisah dari filter nama/status untuk daftar dokumen. Didesain untuk fixture sintetis kecil; belum ada indeks FTS, unggah, indeks asinkron, chat atau jawaban buatan model. Query GET dapat tersimpan dalam riwayat browser; jangan masukkan data sensitif ke demo.
+**Batasan pada Task 13:** Pencarian leksikal, bukan embedding; hanya sumber siap milik akun yang diperiksa, terpisah dari filter nama/status untuk daftar dokumen. Didesain untuk fixture sintetis kecil; saat itu belum ada indeks FTS, unggah, indeks asinkron, chat atau jawaban buatan model. Query GET dapat tersimpan dalam riwayat browser; jangan masukkan data sensitif ke demo.
+
+## Task 14: Unggah teks dan pratinjau chunk RAG (2026-12-18)
+
+Tiga co-worker menangani layanan penyimpanan, Blade, dan tes fitur. Satu integrator menyambungkan rute, izin, disk, migrasi dan verifikasi. Form hanya ditautkan dari dashboard RAG aktif bagi akun berizin, bukan dari Preview baca-saja. Server mengambil pemilik dari sesi, menerima `.txt` UTF-8 hingga **4096 byte** inklusif dan menolak berkas kosong, whitespace saja, UTF-8 rusak, atau biner. Setiap unggahan memakai UUID baru dan versi bertambah per nama file persis dalam akun. SHA-256 dan ukuran dihitung dari byte asli (termasuk BOM, bila ada); detail memeriksa ulang keduanya. Tidak ada URL unduh publik atau perubahan pada `yatu-demo-v1`.
+
+| Pemeriksaan | Hasil aktual |
+|---|---|
+| `php artisan migrate --no-interaction` | Migrasi `2026_12_18_120000_create_rag_text_uploads_table` berhasil hanya di `127.0.0.1:55432/yatu_test`, role `yatu_test_user`, schema `public`. Tidak ada reset atau migrasi database development. |
+| `php artisan test --fail-on-warning --compact` | **76 tes, 863 assertion.** Termasuk dua pemilik, penolakan tanpa izin, versi/checksum, batas byte, input invalid tanpa mutasi, kompensasi file yang ditulis parsial, markup literal, dan regresi sumber siap. |
+| `php vendor/bin/pint --test`, `npm run build`, `python docs/check_contracts.py` | Lulus, termasuk 199 tautan dan anchor Markdown lokal. Tidak ada dependensi baru. |
+| `python -B tests/Browser/dashboard_flow.py --rag-upload` | Chrome Chromium headless **159.0.8154.108**, 320×800, dua akun sintetis di `yatu_test` dan server loopback `8014`. Tab/Enter dan pemilih berkas via Space, penolakan teks kosong, rentang 1–5 / 5–9 / 9–10, isolasi akun, serta pencarian hanya untuk sumber siap lulus. Tidak ada overflow horizontal, permintaan keluar, atau error browser tak terduga. Mode default, `--academic`, `--custom`, dan `--rag-sources` juga lulus. |
+
+Bukti: [form unggah 320 px](evidence/preview-task-14/rag-upload-320x800.png) dan [tiga potongan 320 px, tangkapan halaman penuh](evidence/preview-task-14/rag-chunks-320x800.png); screenshot diperbarui saat regresi navigasi Task 15. Sesudah uji, jumlah unggahan dan akun browser sintetis di `yatu_test` kembali nol; direktori unggahan uji kosong.
+
+**Batasan:** Pratinjau menghitung ulang potongan saat dibuka; unggahan tidak menjadi sumber pencarian dan tidak berstatus antre. Belum ada worker indeks, embedding, retry/cancel, chat, unduh, atau hapus. Kegagalan tulis biasa dikompensasi, tetapi penghentian proses mendadak atau kegagalan penghapusan dapat meninggalkan file yatim karena disk dan database tidak berbagi transaksi. Retensi/rekonsiliasi belum diotomatisasi. Smoke Chromium bukan audit aksesibilitas penuh atau bukti kesiapan produksi.
+
+## Task 15: Riwayat versi unggahan RAG (2026-12-18)
+
+Empat co-worker membagi query/controller, Blade, regresi Pest, dan smoke Chromium. Integrator menyambungkan rute dan terjemahan, memperbarui panduan, serta menjalankan gate uji. `GET /dashboards/rag-llm/uploads` hanya membaca metadata unggahan milik akun aktif yang memiliki kedua izin RAG. Filter `q` maksimal 100 karakter mencari sebagian nama berkas tanpa membedakan kapitalisasi; `%`, `_`, dan backslash diperlakukan literal. Paginasi menampilkan hingga 10 versi, terbaru dahulu dengan urutan stabil saat seri. History tidak membaca file, tidak mengubah record, dan tidak tersedia dari Preview baca-saja. Detail versi tetap memeriksa ulang pemilik, ukuran, dan checksum ketika dibuka.
+
+| Pemeriksaan | Hasil aktual |
+|---|---|
+| `php artisan migrate:status --no-interaction` | Skema Task 14 sudah ada di `127.0.0.1:55432/yatu_test` sebagai `yatu_test_user`, schema `public`. Task 15 tidak menjalankan migrasi atau reset. |
+| `php artisan test --fail-on-warning --compact` | **92 tes, 1059 assertion.** Termasuk 16 kasus tambahan (196 assertion): dua akun, izin, metadata tanpa akses disk, parameter invalid, filter literal, urutan dan paginasi, serta file hilang/berubah dengan ukuran sama ditolak pada detail. |
+| `php vendor/bin/pint --test`, `npm run build`, `python docs/check_contracts.py` | Lulus. Tidak ada dependensi baru. |
+| Chromium `159.0.8154.108` | `--rag-history` lulus: dua akun, Tab/Enter, filter literal dan resetnya, versi pertama dapat dibuka kembali, akun lain mendapat 404, tidak ada overflow pada 320×800 atau error browser tak terduga. Mode default dan `--rag-upload` juga lulus. |
+
+Bukti: [riwayat versi pada viewport 320 px, tangkapan halaman penuh](evidence/preview-task-15/rag-history-320x800.png). Riwayat metadata tidak menjamin file masih ada; file hilang atau berubah tetap tercantum, tetapi tidak dapat dipratinjau. Filter nama bukan pencarian isi, dan unggahan tetap tidak diindeks. Belum ada pengukuran performa untuk riwayat besar, unduh, atau penghapusan.

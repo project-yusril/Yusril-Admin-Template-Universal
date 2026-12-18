@@ -2,7 +2,7 @@
 
 Pemilik keputusan produk: **Yusril**. [Progress](progress.md) adalah sumber status implementasi dan bukti, sedangkan [handoff](handoff.md) adalah sumber urutan kerja berikutnya. Bagian berlabel **runtime** atau **baseline** menjelaskan irisan kode yang tersedia. Bagian **target 1.0.0** tetap kontrak penerimaan, bukan daftar fitur yang sudah dikirim; **usulan** bisa diganti setelah ditinjau.
 
-**Mulai di sini:** [pakai lima dashboard](user-guide.md) · [siapkan lingkungan](deployment.md) · [verifikasi perubahan](testing.md) · [lanjutkan Task 14](handoff.md#task-14-berikutnya-unggah-teks-dan-pratinjau-chunk-rag). Untuk rute web yang ada, lihat [registri runtime](dashboards.md#registri-runtime); [OpenAPI v1](api.yaml) tidak mendeskripsikan rute web ini.
+**Mulai di sini:** [pakai lima dashboard](user-guide.md) · [unggah dan buka kembali versi RAG](user-guide.md#unggah-dan-buka-kembali-versi-rag) · [siapkan lingkungan](deployment.md) · [verifikasi perubahan](testing.md) · [lanjutkan Task 16](handoff.md#task-16-berikutnya-pemeriksaan-integritas-unggahan-rag). [Rute web runtime](dashboards.md#rute-rag-runtime) tidak dideskripsikan oleh [OpenAPI v1](api.yaml), yang masih merupakan target rilis.
 
 | Area | Dokumen | Keputusan yang dapat diambil |
 |---|---|---|
@@ -20,6 +20,8 @@ Pemilik keputusan produk: **Yusril**. [Progress](progress.md) adalah sumber stat
 | Delivery | [Pengujian & bukti](testing.md) · [Deployment & pemulihan](deployment.md) | Gate CI, verifikasi visual, penanganan bug, rollback dan latihan restore. |
 | Pengelolaan | [Progress & matriks](progress.md) · [Referensi eksternal](references.md) | Apa yang faktual, apa yang menunggu implementasi dan bagian mana dari tool eksternal relevan. |
 | Alih kerja | [Handoff ke chat baru](handoff.md) | Reproduksi baseline, urutan perubahan, indikator selesai, dan batas yang tidak boleh dilanggar. |
+
+**Jejak RAG runtime:** [alur pengguna](user-guide.md#unggah-dan-buka-kembali-versi-rag) → [rute](dashboards.md#rute-rag-runtime) → [arsitektur](architecture.md#alur-rag-runtime) → [skema](database.md#unggahan-rag-runtime) dan [disk](configuration.md#disk-unggahan-rag-runtime) → [izin](security.md#unggahan-dan-riwayat-rag-runtime) → [bukti Task 14–15](progress.md#task-14-unggah-teks-dan-pratinjau-chunk-rag-2026-12-18).
 
 ## Cara menggunakan spesifikasi
 

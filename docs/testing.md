@@ -4,13 +4,13 @@
 
 **Pemeriksaan yang dapat dijalankan sekarang:** dari root proyek, `python docs/check_contracts.py` (Python 3.9+ dan PyYAML). Pemeriksa ini menguji tujuan file dan anchor heading Markdown lokal, aset/anchor HTML, bahasa dan satu H1 per landing, jumlah inventaris, keunikan slug dashboard, kombinasi method/path, ID operasi dan referensi internal di kontrak API. Ia tidak mengirim request API, tidak menguji tautan eksternal atau semua bentuk anchor Markdown, dan bukan validator formal keseluruhan OpenAPI.
 
-**Smoke test galeri lokal:** dengan Vite sudah dibangun, dependensi Python Playwright/Chromium tersedia, dan migrasi `yatu_test` sudah dijalankan, mulai server berikut di terminal PowerShell terpisah pada workstation Yusril:
+**Smoke test runtime:** gunakan Vite yang sudah dibangun, Python Playwright/Chromium, skema terbaru di PostgreSQL `yatu_test` (`yatu_test_user`, loopback port `55432`), dan `APP_ENV=testing`. Mode unggah/riwayat memerlukan migrasi Task 14 dan [disk unggahan uji](configuration.md#disk-unggahan-rag-runtime) yang dapat ditulis. Mulai server di terminal PowerShell terpisah:
 
 ```powershell
 & .\scripts\yatu-local.ps1 testing { $env:APP_URL = 'http://127.0.0.1:8014'; & $Php artisan serve --host=127.0.0.1 --port=8014 --tries=1 --no-reload }
 ```
 
-Jalankan `& .\scripts\yatu-local.ps1 testing { python -B tests/Browser/dashboard_flow.py }` dari terminal kedua untuk regresi alur Task 6–10. Tambahkan `--academic` untuk smoke Akademik, `--custom` untuk editor dan konflik dua tab, atau `--rag-sources` untuk pencarian RAG, buka sumber, pemulihan filter, dan screenshot 320 px. Gunakan `--capture-baseline` hanya bila ingin memperbarui screenshot Task 10. Jika Chromium lokal dipasang di lokasi nonstandar, set `YATU_CHROMIUM_EXECUTABLE` ke binary browser uji. Skrip hanya memakai target loopback dan menolak database yang bukan `yatu_test`; akun sintetis dibersihkan setelah tes. Hentikan server saat selesai. Ini bukan `npm run test:e2e` rilis.
+Jalankan `& .\scripts\yatu-local.ps1 testing { python -B tests/Browser/dashboard_flow.py }` dari terminal kedua untuk regresi alur Task 6–10. Mode terpisah: `--academic` untuk Akademik, `--custom` untuk editor, `--rag-sources` untuk pencarian sumber, `--rag-upload` untuk unggah dan pratinjau potongan, serta `--rag-history` untuk riwayat versi privat pada 320 px. Mode ini menulis screenshot task terkait. Gunakan `--capture-baseline` hanya bila ingin memperbarui screenshot Task 10. Jika Chromium lokal dipasang di lokasi nonstandar, set `YATU_CHROMIUM_EXECUTABLE` ke binary browser uji. Skrip hanya memakai target loopback dan menolak database yang bukan `yatu_test`; akun dan unggahan sintetis dibersihkan setelah tes. Hentikan server saat selesai. Ini bukan `npm run test:e2e` rilis.
 
 ## Lingkungan dan data uji
 

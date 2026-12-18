@@ -30,6 +30,7 @@ $overrides = @{
     APP_ENV = if ($test) { 'testing' } else { 'local' }
     APP_CONFIG_CACHE = Join-Path $local "config-$Target.php"
     PHP_INI_SCAN_DIR = Join-Path $PSScriptRoot 'php-local'
+    YATU_RAG_UPLOAD_ROOT = Join-Path $local "rag-uploads-$Target"
     DB_CONNECTION = 'pgsql'
     DB_URL = $null
     DB_HOST = '127.0.0.1'

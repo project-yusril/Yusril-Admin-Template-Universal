@@ -2,9 +2,11 @@
 
 **Status: spesifikasi penerimaan target 1.0.0; skenario berikut belum membuktikan implementasi.** Semua ID, tarif, waktu dan angka di bawah adalah contoh sintetis yang sengaja dibuat tetap agar hasilnya bisa dihitung ulang. Jalankan kelak di lingkungan lokal/uji dengan label **Demo Data**, akun terpisah dan adapter mock tanpa koneksi keluar. Tidak ada pembayaran, inferensi AI atau pelatihan GPU sungguhan. Nama halaman dan aturan akses mengacu pada [menu kerja](modules.md) dan [registri dashboard](dashboards.md).
 
-**Implementasi Preview:** RAG memfilter dokumen milik akun dan mencari maksimal lima potongan sumber siap berdasarkan kata kunci, dengan detail sumber berizin. Belum ada upload, retrieval semantik, chat atau streaming. E-Commerce menampilkan fixture order, invoice, refund, stok, AOV dan unit retur, tanpa operasi tulis checkout/refund. Deep Learning membandingkan dua run sintetis dengan grafik dan tabel loss/learning rate, serta detail checkpoint tanpa menjalankan training. Definisi metrik ada di [kamus metrik](metrics.md) dan bukti aktual di [progress](progress.md).
+**Implementasi Preview:** RAG memfilter dokumen milik akun dan mencari maksimal lima potongan sumber siap berdasarkan kata kunci, dengan detail sumber berizin. E-Commerce menampilkan fixture order, invoice, refund, stok, AOV dan unit retur, tanpa operasi tulis checkout/refund. Deep Learning membandingkan dua run sintetis dengan grafik dan tabel loss/learning rate, serta detail checkpoint tanpa menjalankan training. Definisi metrik ada di [kamus metrik](metrics.md) dan bukti aktual di [progress](progress.md).
 
 ## 1. RAG: dari unggahan ke sitasi
+
+**Runtime Task 14–15:** dari dashboard RAG (bukan Preview dari galeri), pilih **Upload RAG text** jika memiliki izin unggah. Unggah `.txt` UTF-8 hingga 4096 byte untuk membuka pratinjau privat per versi. **Upload history** menampilkan versi milik akun aktif dan filter nama berkas. Pratinjau unggahan tidak dapat dicari dan bukan antrean; tabel di bawah tetap kontrak target untuk indeks, retrieval dan chat.
 
 **Data contoh:** akun A memiliki koleksi `KB-A`. Berkas `jadwal.txt` versi 1 berisi “Loket buka Senin pukul delapan. Loket tutup Jumat pukul empat.” Pisahkan berdasarkan spasi: ukuran 5 kata, overlap 1 kata. Akun B memiliki dokumen privat lain dan tidak berbagi koleksi dengan A.
 

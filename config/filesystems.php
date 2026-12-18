@@ -38,6 +38,14 @@ return [
             'report' => false,
         ],
 
+        'rag_uploads' => [
+            'driver' => 'local',
+            'root' => env('YATU_RAG_UPLOAD_ROOT', storage_path('app/rag-uploads')),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

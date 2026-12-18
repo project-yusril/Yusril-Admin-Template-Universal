@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardTemplateController;
+use App\Http\Controllers\RagTextUploadController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
@@ -20,6 +21,11 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
     Route::get('/dashboards/rag-llm/sources/{document}/{version}/{ordinal}', [DashboardTemplateController::class, 'ragSource'])
         ->where(['document' => '[1-9][0-9]{0,18}', 'version' => '[1-9][0-9]{0,9}', 'ordinal' => '[1-9][0-9]{0,9}'])
         ->name('dashboards.rag.source');
+    Route::get('/dashboards/rag-llm/upload', [RagTextUploadController::class, 'show'])->name('dashboards.rag.upload');
+    Route::post('/dashboards/rag-llm/upload', [RagTextUploadController::class, 'store'])->name('dashboards.rag.upload.store');
+    Route::get('/dashboards/rag-llm/uploads', [RagTextUploadController::class, 'history'])->name('dashboards.rag.upload.history');
+    Route::get('/dashboards/rag-llm/uploads/{upload}', [RagTextUploadController::class, 'show'])
+        ->whereUuid('upload')->name('dashboards.rag.upload.preview');
     Route::post('/dashboards/custom/layout', [DashboardTemplateController::class, 'saveCustomLayout'])->name('dashboards.custom.layout');
     Route::view('/admin/access', 'admin.access')
         ->middleware('can:users.all-users.view')

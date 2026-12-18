@@ -1,6 +1,6 @@
 # Runbook lingkungan, deployment dan pemulihan
 
-**Status:** fondasi Laravel, database lokal, sesi login, izin Admin/Viewer, seed sintetis, galeri lima template, dan Preview baca-saja sudah diuji pada workstation Windows Yusril. Migrasi Task 10–12 diuji hanya di `yatu_test`. Compose dan deployment produksi belum tersedia. Untuk preview publik, buka `docs/preview/index.html`.
+**Status:** fondasi Laravel, database lokal, sesi login, galeri lima template dengan Preview baca-saja, dan alur RAG lokal sudah diuji pada workstation Windows Yusril. Migrasi Task 10–12 dan Task 14 diuji hanya di `yatu_test`; Task 13 dan 15 tidak menambah migrasi. Compose dan deployment produksi belum tersedia. Untuk preview publik, buka [landing statis](preview/index.html).
 
 ## Matriks kompatibilitas dan preflight
 
@@ -39,6 +39,8 @@ $YatuLocal = Join-Path $env:LOCALAPPDATA 'YATU'
 
 Pada workstation ini, gunakan `scripts/yatu-local.ps1` dari root proyek. Pilih target secara eksplisit. Skrip memuat kredensial DPAPI ke proses saja, memisahkan file config cache dev/test di `%LOCALAPPDATA%\YATU`, menonaktifkan OPcache CLI lokal untuk mencegah pembacaan kode usang, dan memulihkan environment setelah command selesai. Jangan menjalankan `key:generate` dengan wrapper lokal: kunci dev sudah tersedia via DPAPI, dan kunci testing dibuat sementara oleh wrapper. Runner CI tidak mengandalkan DPAPI lokal.
 
+Wrapper memisahkan [disk unggahan](configuration.md#disk-unggahan-rag-runtime) per target di `%LOCALAPPDATA%\YATU`, di luar OneDrive. Jangan memakai root dev sebagai root test. Untuk upgrade, jalankan migrasi dan seeder role pada target yang telah disetujui; hanya Admin menerima izin unggah baru secara default. Untuk memverifikasi tanpa mengubah development, gunakan `testing` dan smoke `--rag-upload` serta `--rag-history` sesuai [panduan tes](testing.md).
+
 ```powershell
 & .\scripts\yatu-local.ps1 development { & $Php $Composer install }
 & .\scripts\yatu-local.ps1 development { npm.cmd ci }
@@ -76,7 +78,7 @@ Jika `APP_KEY` pada `.env.testing` masih kosong, buat kunci terpisah dengan `php
 2. Opsional: setelah memilih akun pemilik, isi database development dengan `& .\scripts\yatu-local.ps1 development { $env:YATU_DEMO_SEED_ENABLED = 'true'; try { & $Php artisan yatu:demo:seed --owner=<ID-AKUN> } finally { Remove-Item Env:YATU_DEMO_SEED_ENABLED -ErrorAction SilentlyContinue } }`. Ganti `<ID-AKUN>` dengan ID numerik. Pada mesin lain terapkan flag hanya pada proses lokal (contoh POSIX: `YATU_DEMO_SEED_ENABLED=true php artisan yatu:demo:seed --owner=123`). Jangan cache konfigurasi dengan flag aktif. Seed tidak membuat akun, tidak mengganti autentikasi/role dan tidak memanggil layanan eksternal. Flag mati secara default dan perintah menolak production.
 3. Buka `/login`; setelah masuk workspace, `/admin/access` hanya dapat dibuka oleh akun dengan `users.all-users.view`. Ini pemeriksaan izin, bukan pengelolaan pengguna. Logout tersedia sebagai submit POST pada header.
 
-Untuk upgrade instalasi lokal yang sudah memiliki role, jalankan migrasi biasa dan ulangi `php artisan db:seed --class=YatuRolesSeeder` pada database development yang sudah diverifikasi. Seeder memberikan izin melihat lima template untuk role Admin/Viewer, tanpa membuat akun. Untuk mengisi fixture Deep Learning, Akademik dan sumber widget Custom, jalankan ulang seed demo dengan owner yang sudah ada menggunakan prosedur di atas. Jangan gunakan ini sebagai prosedur produksi bila perubahan izin belum disetujui.
+Untuk upgrade instalasi lokal yang sudah memiliki role, jalankan migrasi biasa dan ulangi `php artisan db:seed --class=YatuRolesSeeder` pada database development yang sudah diverifikasi. Seeder memberi Admin/Viewer izin melihat lima template dan memberi Admin izin unggah RAG, tanpa membuat akun atau mencabut izin yang diberikan terpisah. Untuk mengisi fixture Deep Learning, Akademik dan sumber widget Custom, jalankan ulang seed demo dengan owner yang sudah ada menggunakan prosedur di atas. Jangan gunakan ini sebagai prosedur produksi bila perubahan izin belum disetujui.
 
 ### Menjalankan layanan di Windows atau Linux
 

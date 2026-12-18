@@ -1,6 +1,6 @@
 # Kebutuhan produk dan batas rilis
 
-**Snapshot Task 13:** login/logout, lima template yang disaring izin, Preview/Cancel/Apply, favorit, halaman awal dan layout Custom per akun tersedia dalam [registri runtime](dashboards.md#registri-runtime). Ketika default tersimpan tidak tersedia, aplikasi memilih galeri berizin atau Overview; belum ada UI untuk menonaktifkan modul. Preferensi tema/bahasa, enam alur domain penuh, dan operasi rilis masih target. Lihat [bukti implementasi](progress.md) dan [batch berikutnya](handoff.md).
+**Snapshot Task 15:** login/logout, lima template yang disaring izin, Preview/Cancel/Apply, favorit, halaman awal dan layout Custom per akun tersedia dalam [registri runtime](dashboards.md#registri-runtime). RAG memiliki [rute web terbatas](dashboards.md#rute-rag-runtime) untuk pencarian sumber demo siap, unggah teks privat, dan riwayat versi. Ketika default tersimpan tidak tersedia, aplikasi memilih galeri berizin atau Overview; belum ada UI untuk menonaktifkan modul. Preferensi tema/bahasa, enam alur domain penuh, dan operasi rilis masih target. Lihat [bukti implementasi](progress.md) dan [batch berikutnya](handoff.md#task-16-berikutnya-pemeriksaan-integritas-unggahan-rag).
 
 ## Masalah yang dipecahkan
 

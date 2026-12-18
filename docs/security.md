@@ -2,7 +2,13 @@
 
 **Snapshot runtime:** login/logout Fortify dan throttle; Admin/Viewer melalui Spatie. `/admin/access` menolak akun tanpa izin dengan `403`; template nonaktif atau tidak diizinkan dan sumber RAG di luar scope mendapat `404`. Pencarian dan detail RAG memeriksa izin dashboard, pemilik, batch demo, status `ready`, versi dan potongan. Teks sumber di-escape. Query GET dapat tersimpan di riwayat browser; jangan masukkan data sensitif ke demo. Favorit, default dan layout Custom memakai scope akun aktif dengan CSRF; simpan layout mengecek izin sumber dan revisi. Lihat [rute runtime](dashboards.md#registri-runtime) dan [bukti regresi](progress.md).
 
-**Target rilis:** aturan di bawah mencakup Sanctum, MFA/recovery, verifikasi email, storage unggahan privat, manajemen sesi dan ekspor yang belum diterapkan. Untuk batch unggah berikutnya lihat [handoff](handoff.md#task-14-berikutnya-unggah-teks-dan-pratinjau-chunk-rag).
+**Target rilis:** aturan di bagian berikutnya juga mencakup Sanctum, MFA/recovery, verifikasi email, lifecycle unggahan, manajemen sesi dan ekspor yang belum diterapkan.
+
+## Unggahan dan riwayat RAG runtime
+
+- Form, mutasi unggah dengan CSRF, riwayat, dan detail memerlukan dashboard aktif dan `dashboards.rag-llm.view`, ditambah `dashboards.rag-llm.upload` (diberikan ke Admin oleh seeder, tidak ke Viewer). Tanpa akses dashboard: `404`; dengan akses dashboard tetapi tanpa izin unggah: `403`. Kepemilikan selalu dari sesi, bukan input. Detail di luar scope atau file yang gagal pemeriksaan integritas: `404`.
+- Byte asli hanya disimpan di [disk privat](configuration.md#disk-unggahan-rag-runtime). Detail memeriksa ukuran dan SHA-256, lalu menampilkan data sebagai teks ter-escape. Riwayat hanya membaca metadata milik akun tanpa membaca file. Respons sukses keduanya memakai `Cache-Control: private, no-store` dan `Referrer-Policy: no-referrer`. Tidak ada URL unduhan, termasuk URL bertanda tangan.
+- Nama berkas juga privat. Filter `q` lewat GET masih mungkin tersimpan di riwayat browser dan log akses, jadi hindari nama sensitif untuk demo. Lihat [rute](dashboards.md#rute-rag-runtime) dan [bukti isolasi](progress.md#task-15-riwayat-versi-unggahan-rag-2026-12-18).
 
 ## Batas kepercayaan dan sumber data
 

@@ -9,12 +9,25 @@
 | Slug | Rute web atau bagian yang tersedia |
 |---|---|
 | `ecommerce` | `GET /dashboards/ecommerce`: Overview, Orders, Inventory. |
-| `rag-llm` | `GET /dashboards/rag-llm`: Overview, Documents, Source Search. Parameter `source_q` maksimal 160 karakter, `top_k` 1–5 (default 3). `GET /dashboards/rag-llm/sources/{document}/{version}/{ordinal}` membuka sumber berizin. |
+| `rag-llm` | Overview, Documents, Source Search, serta unggah dan riwayat versi privat di luar Preview. Lihat [rute RAG runtime](#rute-rag-runtime). |
 | `deep-learning` | `GET /dashboards/deep-learning`: ringkasan dataset, run sintetis, grafik dan checkpoint. |
 | `academic` | `GET /dashboards/academic`: filter jadwal dan simulasi bentrok tanpa simpan. |
 | `custom` | `GET /dashboards/custom`: layout privat. Tanpa `preview=1`, editor tersedia; `POST /dashboards/custom/layout` memakai sesi, CSRF, `expected_revision`, dan aksi `save`, `import`, atau `reset`. Revisi basi mendapat `409`. |
 
 Galeri ada di `GET /dashboard/templates`; `/dashboard` menyelesaikan halaman awal tersimpan. Parameter `preview=1` tidak menulis preferensi atau layout. Ini rute Blade, bukan [API v1](api.yaml).
+
+### Rute RAG runtime
+
+Semua rute memerlukan sesi login, entri `rag-llm` aktif dan `dashboards.rag-llm.view`. Rute form, simpan, riwayat, dan detail unggahan juga memerlukan `dashboards.rag-llm.upload` dan bukan bagian Preview galeri. Lihat [aturan akses](security.md#unggahan-dan-riwayat-rag-runtime) dan [cara pakai](user-guide.md#unggah-dan-buka-kembali-versi-rag).
+
+| Method dan rute web | Nama rute | Perilaku |
+|---|---|---|
+| `GET /dashboards/rag-llm` | `dashboards.show` dengan `slug=rag-llm` | Filter `document_q` dan `document_status`; pencarian terpisah memakai `source_q` maksimal 160 karakter dan `top_k` 1–5 (default 3), hanya untuk sumber demo `ready` milik akun. |
+| `GET /dashboards/rag-llm/sources/{document}/{version}/{ordinal}` | `dashboards.rag.source` | Detail potongan demo berizin; mempertahankan konteks filter saat kembali. |
+| `GET /dashboards/rag-llm/upload` | `dashboards.rag.upload` | Form unggah terpisah. |
+| `POST /dashboards/rag-llm/upload` | `dashboards.rag.upload.store` | Multipart `file` dan CSRF; hanya `.txt` UTF-8 hingga 4.096 byte. Sukses mengarahkan ke detail versi baru (`303`). |
+| `GET /dashboards/rag-llm/uploads` | `dashboards.rag.upload.history` | Metadata versi milik sesi aktif, 10 per halaman; `q` maksimal 100 karakter untuk nama berkas, `page` bilangan bulat positif hingga sembilan digit tanpa nol di depan. |
+| `GET /dashboards/rag-llm/uploads/{upload}` | `dashboards.rag.upload.preview` | Detail versi ber-UUID, memeriksa kepemilikan dan integritas file. Menghitung potongan untuk pratinjau, bukan mengindeks; tidak menyediakan unduhan. |
 
 ## Katalog menurut urutan tampilan
 
@@ -61,6 +74,8 @@ Galeri ada di `GET /dashboard/templates`; `/dashboard` menyelesaikan halaman awa
 | 37 | CMS / cms | file-text | Others | draf, terbit, kunjungan, revisi | tren konten, daftar artikel | pratinjau artikel |
 
 ## Rute, data dan izin
+
+Bagian ini menjelaskan kontrak target; rute Blade yang tersedia tercantum pada [registri runtime](#registri-runtime).
 
 Gunakan `GET /dashboards/{slug}`, nama `dashboards.show`, parameter `slug`, izin `dashboards.{slug}.view`. Contoh: `GET /dashboards/rag-llm` memerlukan `dashboards.rag-llm.view`; akses itu **tidak** memberi hak atas semua dokumen, widget atau aksi di dalamnya. Periksa status modul, dependensi dan kebijakan record di server pada akses langsung, refresh, ekspor dan pembukaan detail. `gallery` adalah alias halaman awal galeri, bukan slug dashboard ke-38.
 

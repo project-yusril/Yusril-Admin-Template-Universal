@@ -4,6 +4,14 @@
 
 **Target:** diagram dan kontrak di bawah mencakup API v1, adapter domain, dan event yang lebih luas. Runtime hanya mengirim event layout Custom yang dijelaskan di [kontrak komponen](components.md); tidak ada worker indeks atau checkout.
 
+## Alur RAG runtime
+
+`RagSourceSearch` hanya membaca potongan dari `demo_document_chunks` untuk dokumen `ready` pada batch demo milik akun. Sementara itu, [rute unggahan](dashboards.md#rute-rag-runtime) dipisahkan dalam `RagTextUploadController`, yang memeriksa registry, izin unggah dan sesi. `RagTextUploads` memvalidasi dan menyimpan byte, mengalokasikan versi, serta menghitung potongan saat detail dibuka; `RagUploadHistory` hanya membaca metadata dengan paginasi. Kedua jalur tidak berbagi sumber data: file yang tersimpan dan dapat dipratinjau belum menjadi sumber siap dicari. Tidak ada worker atau panggilan provider pada alur ini.
+
+Pemisahan membantu mempertahankan Preview tanpa aksi tulis dan menjaga kepemilikan di query, bukan hanya di Blade. Lihat [skema/runtime](database.md#unggahan-rag-runtime), [konfigurasi disk](configuration.md#disk-unggahan-rag-runtime) dan [kontrol akses](security.md#unggahan-dan-riwayat-rag-runtime).
+
+## Arsitektur target
+
 ```text
 Browser (HTML Blade + Alpine tunggal + Livewire + aset Vite lokal)
   | session/CSRF atau token Sanctum untuk API

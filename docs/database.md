@@ -2,9 +2,17 @@
 
 Rancangan ini **bukan migration terpasang**. Development, CI dan produksi memakai PostgreSQL. Gunakan PK bigint identity untuk domain dan FK bertipe sama; pertahankan tipe framework ketika diperlukan (misalnya UUID notifikasi, string ID sesi). Untuk API, kirim bigint ID sebagai string agar presisi JavaScript terjaga. Pisahkan role migrator dari runtime dan role pembaca backup. `DB_SCHEMA` dipetakan ke `search_path` tervalidasi. Simpan waktu absolut sebagai `timestamptz` UTC; zona akun hanya untuk input/presentasi.
 
+**Skema runtime:** migrasi Laravel untuk user/sesi/cache/job, tabel Spatie, `audit_logs`, `user_preferences` (default), `user_favorites`, serta tabel `demo_*` untuk dokumen/chunk privat, toko, learning dan akademik sintetis. `custom_dashboard_layouts` menyimpan satu baris per akun dengan JSONB widget, versi skema, dan revisi. Pencarian Task 13 memakai tabel demo tanpa indeks FTS baru. Unggahan dan riwayat Task 14–15 memakai `rag_text_uploads`. Registry ada di konfigurasi, bukan tabel `dashboard_templates`. Verifikasi target lewat [runbook](deployment.md) dan [bukti migrasi](progress.md#task-14-unggah-teks-dan-pratinjau-chunk-rag-2026-12-18).
+
+## Unggahan RAG runtime
+
+`rag_text_uploads` memakai PK UUID `id`, FK `user_id` ke `users.id` dengan penghapusan dibatasi, serta `filename`, `version`, `checksum` (SHA-256 hex), `size_bytes`, `created_at` dan `updated_at`. Kombinasi `(user_id, filename, version)` unik. Penulis mengunci baris pemilik saat mengambil versi maksimum untuk nama yang sama. UUID menentukan `<uuid>.txt` pada [disk privat](configuration.md#disk-unggahan-rag-runtime), bukan nama asli; tidak ada teks atau isi potongan dalam tabel ini. Paginasi riwayat membaca metadata terbaru (`created_at DESC`, `filename ASC`, `version DESC`, `id DESC`) tanpa memeriksa file.
+
+Rollback database dan penghapusan file baru mengompensasi kegagalan unggah biasa. Disk dan database tidak berbagi transaksi atomik: interupsi mendadak atau kegagalan cleanup dapat meninggalkan file yatim. Detail memeriksa ulang ukuran dan checksum; riwayat bukan bukti integritas. Tidak ada penghapusan/upload lifecycle otomatis; [`demo_documents` dan potongannya](architecture.md#alur-rag-runtime) tidak ditimpa atau digabung dengan unggahan ini.
+
 ## ERD inti
 
-**Skema runtime:** migrasi Laravel untuk user/sesi/cache/job, tabel Spatie, `audit_logs`, `user_preferences` (default), `user_favorites`, serta tabel `demo_*` untuk dokumen/chunk privat dan toko sintetis. Task 10 menambah `demo_learning_datasets`, `demo_learning_runs`, dan `demo_learning_epochs`; Task 11 menambah `demo_academic_classes` dan `demo_academic_enrollments`; Task 12 menambah `custom_dashboard_layouts` dengan satu baris per akun, JSONB widget, versi skema, dan revisi. Task 13 memakai tabel dokumen yang sama tanpa migrasi atau indeks FTS baru. Registry ada di konfigurasi, bukan tabel `dashboard_templates`. ERD berikut adalah **target rilis**. Verifikasi target lewat [runbook](deployment.md), lalu cocokan bukti migrasi di [progress](progress.md).
+Diagram ini menggambarkan **target rilis**, bukan tabel `rag_text_uploads` di atas.
 
 ```mermaid
 erDiagram

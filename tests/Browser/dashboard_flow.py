@@ -6,6 +6,7 @@ import secrets
 import subprocess
 from argparse import ArgumentParser
 from pathlib import Path
+from urllib.parse import urlencode
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -238,7 +239,172 @@ def rag_sources_flow(page):
     expect(page).to_have_url(BASE + '/dashboard/templates')
 
 
-def browser_flow(academic_only, custom_only, rag_sources_only, capture):
+def rag_upload_flow(page, other):
+    evidence = Path('docs/evidence/preview-task-14')
+    evidence.mkdir(parents=True, exist_ok=True)
+    dashboard = BASE + '/dashboards/rag-llm'
+    login(page, 'admin')
+    page.goto(dashboard + '?preview=1')
+    upload_link = page.get_by_role('link', name='Upload RAG text', exact=True)
+    expect(upload_link).to_have_count(0)
+    page.goto(dashboard)
+    tab_to(page, upload_link)
+    page.keyboard.press('Enter')
+    expect(page.get_by_role('heading', name='Upload RAG text', exact=True)).to_be_visible()
+    assert_width(page)
+    page.screenshot(path=evidence / 'rag-upload-320x800.png')
+
+    field = page.get_by_label('UTF-8 text file')
+    submit = page.get_by_role('button', name='Upload and preview chunks')
+    tab_to(page, field)
+    assert field.bounding_box()['height'] >= 44
+    with page.expect_file_chooser() as chooser:
+        page.keyboard.press('Space')
+    chooser.value.set_files({'name': 'jadwal.txt', 'mimeType': 'text/plain', 'buffer': b'  \n'})
+    page.keyboard.press('Tab')
+    expect(submit).to_be_focused()
+    page.keyboard.press('Enter')
+    expect(page.locator('#rag-upload-file-error')).to_be_visible()
+    assert_width(page)
+
+    tab_to(page, field)
+    with page.expect_file_chooser() as chooser:
+        page.keyboard.press('Space')
+    chooser.value.set_files({
+        'name': 'jadwal.txt', 'mimeType': 'text/plain',
+        'buffer': b'Loket buka Senin pukul delapan. Loket tutup Jumat pukul empat.',
+    })
+    page.keyboard.press('Tab')
+    expect(submit).to_be_focused()
+    page.keyboard.press('Enter')
+    result = page.get_by_role('heading', name='Chunk preview')
+    expect(result).to_be_visible()
+    expect(page.get_by_text('Not searchable', exact=True)).to_be_visible()
+    for span in ['1-5', '5-9', '9-10']:
+        expect(page.get_by_text('Words ' + span, exact=True)).to_be_visible()
+    assert_width(page)
+    result.scroll_into_view_if_needed()
+    page.screenshot(path=evidence / 'rag-chunks-320x800.png', full_page=True)
+    preview_url = page.url
+
+    login(other, 'viewer')
+    assert other.request.get(preview_url).status == 404
+    other.goto(dashboard + '/upload')
+    expect(other.get_by_role('heading', name='Upload RAG text')).to_be_visible()
+    expect(other.get_by_role('heading', name='Chunk preview')).to_have_count(0)
+    assert_width(other)
+
+    page.goto(dashboard + '?source_q=Senin&top_k=1')
+    expect(page.get_by_text('No matching sources.', exact=True)).to_be_visible()
+    page.goto(dashboard + '?source_q=localized%20excerpt&top_k=1')
+    expect(page.get_by_role('link', name=re.compile(r'Open source'))).to_have_count(1)
+
+
+def rag_history_flow(page, other):
+    evidence = Path('docs/evidence/preview-task-15')
+    dashboard = BASE + '/dashboards/rag-llm'
+    history = dashboard + '/uploads'
+    filename = 'Notes_%<draft>&' + 'Archive' * 16 + '.txt'
+    decoy = 'NotesX%-Notes_archive.txt'
+    viewer_file = 'Viewer-meeting.txt'
+
+    def activate(target, control):
+        tab_to(target, control)
+        target.keyboard.press('Enter')
+
+    def open_history(target):
+        activate(target, target.get_by_role('link', name='Upload history', exact=True))
+        expect(target).to_have_url(history)
+        expect(target.get_by_role('heading', name='Upload history', exact=True)).to_be_visible()
+
+    def upload(target, name, text):
+        target.get_by_label('UTF-8 text file').set_input_files({
+            'name': name, 'mimeType': 'text/plain', 'buffer': text.encode(),
+        })
+        target.get_by_role('button', name='Upload and preview chunks', exact=True).click()
+        expect(target.get_by_role('heading', name='Chunk preview', exact=True)).to_be_visible()
+        expect(target.get_by_text(text, exact=True)).to_be_visible()
+        expect(target).to_have_url(re.compile('^' + re.escape(history) + r'/[0-9a-f-]{36}$'))
+        return target.url
+
+    def detail_link(target, name, version):
+        return target.get_by_role('link', name=f'View chunks for {name} (version {version})', exact=True)
+
+    login(page, 'admin')
+    page.goto(dashboard + '?preview=1')
+    expect(page.get_by_role('link', name='Upload history', exact=True)).to_have_count(0)
+    page.goto(dashboard)
+    open_history(page)
+    expect(page.get_by_text('No text files uploaded yet.', exact=True)).to_be_visible()
+    assert_width(page)
+    activate(page, page.get_by_role('link', name='Upload RAG text', exact=True))
+    upload(page, decoy, 'Wildcard decoy content.')
+    first_url = upload(page, filename, 'Original notes for Monday.')
+    upload(page, filename, 'Revised notes for Friday.')
+    open_history(page)
+
+    login(other, 'viewer')
+    other.goto(dashboard)
+    open_history(other)
+    expect(other.get_by_text('No text files uploaded yet.', exact=True)).to_be_visible()
+    assert_width(other)
+    activate(other, other.get_by_role('link', name='Upload RAG text', exact=True))
+    upload(other, viewer_file, 'Private viewer meeting notes.')
+    open_history(other)
+    expect(detail_link(other, viewer_file, 1)).to_be_visible()
+    expect(detail_link(other, filename, 1)).to_have_count(0)
+    expect(detail_link(other, filename, 2)).to_have_count(0)
+    expect(detail_link(other, decoy, 1)).to_have_count(0)
+    assert_width(other)
+
+    query = page.get_by_label('Filter by file name', exact=True)
+    submit = page.get_by_role('button', name='Filter uploads', exact=True)
+
+    def filter_history(value):
+        tab_to(page, query)
+        query.fill(value)
+        page.keyboard.press('Tab')
+        expect(submit).to_be_focused()
+        page.keyboard.press('Enter')
+        expect(page).to_have_url(history + '?' + urlencode({'q': value}))
+        expect(query).to_have_value(value)
+
+    expect(detail_link(page, decoy, 1)).to_be_visible()
+    filter_history('NOTES_%')
+    first_version = detail_link(page, filename, 1)
+    expect(first_version).to_be_visible()
+    expect(detail_link(page, filename, 2)).to_be_visible()
+    expect(detail_link(page, decoy, 1)).to_have_count(0)
+    expect(page.get_by_text('Not searchable', exact=True)).to_be_visible()
+    expect(page.get_by_text(filename, exact=True).first).to_be_visible()
+    assert_width(page)
+
+    activate(page, first_version)
+    expect(page).to_have_url(first_url)
+    expect(page.get_by_role('heading', name='Chunk preview', exact=True)).to_be_visible()
+    expect(page.get_by_text('Original notes for Monday.', exact=True)).to_be_visible()
+    expect(page.get_by_text('Revised notes for Friday.', exact=True)).to_have_count(0)
+    expect(page.get_by_text('Version', exact=True).locator('+ dd')).to_have_text('1')
+    assert_width(page)
+    assert other.request.get(first_url, max_redirects=0).status == 404
+
+    open_history(page)
+    filter_history(viewer_file)
+    expect(page.get_by_text('No uploads match this file name.', exact=True)).to_be_visible()
+    assert_width(page)
+    activate(page, page.get_by_role('link', name='Clear file name filter', exact=True))
+    expect(page).to_have_url(history)
+    expect(query).to_have_value('')
+    expect(detail_link(page, filename, 1)).to_be_visible()
+    expect(detail_link(page, filename, 2)).to_be_visible()
+    expect(detail_link(page, decoy, 1)).to_be_visible()
+    expect(detail_link(page, viewer_file, 1)).to_have_count(0)
+    assert_width(page)
+    evidence.mkdir(parents=True, exist_ok=True)
+    page.screenshot(path=evidence / 'rag-history-320x800.png', full_page=True)
+
+
+def browser_flow(academic_only, custom_only, rag_sources_only, rag_upload_only, rag_history_only, capture):
     with sync_playwright() as pw:
         path = os.environ.get('YATU_CHROMIUM_EXECUTABLE')
         browser = pw.chromium.launch(executable_path=path, args=['--disable-background-networking'])
@@ -291,6 +457,20 @@ def browser_flow(academic_only, custom_only, rag_sources_only, capture):
             rag_sources_flow(context(320, 800))
             assert not errors, errors
             print(f'PASS Chromium {browser.version}: RAG source search, top-k, citation, keyboard, restored filters, and 320 px; no browser errors')
+            browser.close()
+            return
+
+        if rag_upload_only:
+            rag_upload_flow(context(320, 800), context(320, 800))
+            assert not errors, errors
+            print(f'PASS Chromium {browser.version}: RAG upload keyboard and validation, chunk ranges, owner isolation, ready-only search, and 320 px; no unexpected browser errors')
+            browser.close()
+            return
+
+        if rag_history_only:
+            rag_history_flow(context(320, 800), context(320, 800))
+            assert not errors, errors
+            print(f'PASS Chromium {browser.version}: RAG upload history, literal filename filters, versions, owner isolation, keyboard, and 320 px; no unexpected browser errors')
             browser.close()
             return
 
@@ -449,8 +629,11 @@ if __name__ == '__main__':
     mode.add_argument('--academic', action='store_true', help='Run only the Academic Preview smoke test and capture evidence.')
     mode.add_argument('--custom', action='store_true', help='Run only the Custom Dashboard smoke test and capture evidence.')
     mode.add_argument('--rag-sources', action='store_true', help='Run only the RAG source search smoke test and capture evidence.')
+    mode.add_argument('--rag-upload', action='store_true', help='Run only private RAG upload and chunk preview, and capture evidence.')
+    mode.add_argument('--rag-history', action='store_true', help='Run only private RAG upload history and capture evidence.')
     mode.add_argument('--capture-baseline', action='store_true', help='Refresh earlier Preview screenshots explicitly.')
     args = parser.parse_args()
+    os.environ['YATU_BROWSER_RAG_UPLOAD'] = '1' if args.rag_upload or args.rag_history else '0'
     try:
         fixture(r'''
         (new Database\Seeders\YatuRolesSeeder)->run();
@@ -458,6 +641,9 @@ if __name__ == '__main__':
         foreach (['Admin', 'Viewer'] as $i => $role) {
             $user = App\Models\User::query()->create(['name' => 'Browser '.$role, 'email' => $emails[$i], 'password' => getenv('YATU_BROWSER_PASSWORD')]);
             $user->assignRole($role);
+            if ($role === 'Viewer' && getenv('YATU_BROWSER_RAG_UPLOAD') === '1') {
+                $user->givePermissionTo(App\Modules\Dashboards\TemplateRegistry::RAG_UPLOAD_PERMISSION);
+            }
             if (Illuminate\Support\Facades\Artisan::call('yatu:demo:seed', ['--owner' => $user->id]) !== 0) { exit(1); }
             $db->table('demo_documents')->where('owner_id', $user->id)->update(['filename' => 'browser-'.strtolower($role).'-fixture.txt']);
             if ($role === 'Admin') {
@@ -471,11 +657,18 @@ if __name__ == '__main__':
             }
         }
         ''')
-        browser_flow(args.academic, args.custom, args.rag_sources, args.capture_baseline)
+        browser_flow(args.academic, args.custom, args.rag_sources, args.rag_upload, args.rag_history, args.capture_baseline)
     finally:
         fixture(r'''
         $db->transaction(function () use ($db, $emails) {
             $users = App\Models\User::query()->whereIn('email', $emails)->get();
+            if (getenv('YATU_BROWSER_RAG_UPLOAD') === '1') {
+                $uploads = $db->table('rag_text_uploads')->whereIn('user_id', $users->modelKeys());
+                foreach ($uploads->pluck('id') as $id) {
+                    if (! Illuminate\Support\Facades\Storage::disk('rag_uploads')->delete($id.'.txt')) { throw new RuntimeException('Browser fixture cleanup failed.'); }
+                }
+                $uploads->delete();
+            }
             $db->table('sessions')->whereIn('user_id', $users->modelKeys())->delete();
             $db->table('audit_logs')->where('subject_type', 'user')->whereIn('actor_id', $users->modelKeys())->delete();
             $users->each(fn ($user) => $user->delete());

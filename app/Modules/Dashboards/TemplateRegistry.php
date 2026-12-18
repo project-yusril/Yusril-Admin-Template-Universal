@@ -7,6 +7,8 @@ use Illuminate\Support\Collection;
 
 final class TemplateRegistry
 {
+    public const RAG_UPLOAD_PERMISSION = 'dashboards.rag-llm.upload';
+
     public static function permission(string $slug): string
     {
         return "dashboards.{$slug}.view";

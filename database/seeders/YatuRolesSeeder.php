@@ -14,6 +14,7 @@ class YatuRolesSeeder extends Seeder
         $permission = Permission::findOrCreate('users.all-users.view', 'web');
         $admin = Role::findOrCreate('Admin', 'web')->givePermissionTo($permission);
         $viewer = Role::findOrCreate('Viewer', 'web');
+        $admin->givePermissionTo(Permission::findOrCreate(TemplateRegistry::RAG_UPLOAD_PERMISSION, 'web'));
 
         foreach (array_keys(config('dashboards.templates')) as $slug) {
             $view = Permission::findOrCreate(TemplateRegistry::permission($slug), 'web');

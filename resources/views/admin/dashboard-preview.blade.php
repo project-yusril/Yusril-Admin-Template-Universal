@@ -15,9 +15,13 @@
                 $filterUrl = route('dashboards.show', ['slug' => $template['slug']]);
                 $hasFilters = ($documentFilters['document_q'] ?? '') !== '' || isset($documentFilters['document_status']);
             @endphp
-            <nav aria-label="{{ __('RAG sections') }}" class="flex flex-wrap gap-x-5">
+            <nav aria-label="{{ __('RAG sections') }}" class="flex flex-wrap gap-x-5 [overflow-wrap:anywhere]">
                 <a href="#documents" class="inline-flex min-h-11 items-center font-semibold text-primary-hover underline underline-offset-4">{{ __('Jump to documents') }}</a>
                 <a href="#source-search" class="inline-flex min-h-11 items-center font-semibold text-primary-hover underline underline-offset-4">{{ __('Jump to source search') }}</a>
+                @if (!$preview && auth()->user()->can('dashboards.rag-llm.upload'))
+                    <a href="{{ route('dashboards.rag.upload') }}" class="inline-flex min-h-11 items-center font-semibold text-primary-hover underline underline-offset-4">{{ __('Upload RAG text') }}</a>
+                    <a href="{{ route('dashboards.rag.upload.history') }}" class="inline-flex min-h-11 items-center font-semibold text-primary-hover underline underline-offset-4">{{ __('Upload history') }}</a>
+                @endif
             </nav>
             <dl class="grid gap-3 sm:grid-cols-3">
                 @foreach ([__('Documents') => $data['documents']->count(), __('Ready documents') => $data['readyCount'], __('Indexed excerpts') => $data['chunkCount']] as $label => $value)
