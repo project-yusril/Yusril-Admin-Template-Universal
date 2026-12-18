@@ -1,0 +1,25 @@
+.yatu-admin-main :where(#documents, #orders, #inventory) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    scroll-margin-block-start: calc(var(--yatu-admin-topbar-height, 4rem) + 1rem);
+}
+
+.yatu-admin-main :where(#documents, #orders, #inventory):target {
+    border-color: var(--yatu-focus);
+}
+
+.yatu-admin-main :where(#documents, #orders) > details > summary {
+    min-block-size: 2.75rem;
+    border-radius: .25rem;
+    scroll-margin-block-start: calc(var(--yatu-admin-topbar-height, 4rem) + .5rem);
+}
+
+.yatu-admin-main :where(#documents, #orders) > details > summary::marker {
+    color: var(--yatu-hover);
+}
+
+.yatu-admin-main #documents blockquote {
+    border-inline-start: .125rem solid var(--yatu-border);
+    padding-inline-start: .75rem;
+    white-space: pre-wrap;
+}

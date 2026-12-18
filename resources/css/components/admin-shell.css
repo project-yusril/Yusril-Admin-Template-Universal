@@ -1,0 +1,436 @@
+.yatu-admin {
+    --yatu-admin-sidebar-width: 14rem;
+    --yatu-admin-topbar-height: 4rem;
+    --yatu-admin-selected: color-mix(in srgb, var(--yatu-primary) 12%, var(--yatu-surface));
+    display: grid;
+    min-height: 100vh;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--yatu-bg);
+    color: var(--yatu-text);
+    font-size: .875rem;
+}
+
+.yatu-admin [x-cloak] {
+    display: none !important;
+}
+
+.yatu-admin :focus-visible {
+    outline: 2px solid var(--yatu-focus);
+    outline-offset: 2px;
+}
+
+.yatu-admin-skip {
+    position: fixed;
+    z-index: 40;
+    inset-block-start: .5rem;
+    inset-inline-start: .5rem;
+    transform: translateY(calc(-100% - 1rem));
+    border-radius: .5rem;
+    padding: .75rem 1rem;
+    background: var(--yatu-surface);
+    color: var(--yatu-hover);
+}
+
+.yatu-admin-skip:focus {
+    transform: none;
+}
+
+.yatu-admin-topbar,
+.yatu-admin-brand {
+    display: flex;
+    min-block-size: var(--yatu-admin-topbar-height);
+    align-items: center;
+    gap: .75rem;
+    padding-inline: 1rem;
+    border-block-end: 1px solid var(--yatu-border);
+    background: var(--yatu-surface);
+}
+
+.yatu-admin-topbar {
+    position: sticky;
+    z-index: 30;
+    inset-block-start: 0;
+    justify-content: space-between;
+}
+
+.yatu-admin-topbar-start,
+.yatu-admin-account {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: .5rem;
+}
+
+.yatu-admin-topbar-start,
+.yatu-admin-account > form {
+    flex: none;
+}
+
+.yatu-admin-topbar-label {
+    display: none;
+    color: var(--yatu-secondary);
+    font-weight: 600;
+}
+
+.yatu-admin-account-name {
+    overflow: hidden;
+    max-inline-size: 12rem;
+    color: var(--yatu-text);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.yatu-admin-avatar,
+.yatu-admin-tile-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    background: var(--yatu-admin-selected);
+    color: var(--yatu-hover);
+}
+
+.yatu-admin-avatar {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.yatu-admin-sidebar {
+    display: none;
+}
+
+.yatu-admin-brand img {
+    flex: none;
+}
+
+.yatu-admin-brand-copy {
+    flex: 1;
+}
+
+.yatu-admin-wordmark,
+.yatu-admin-mobile-wordmark {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+
+.yatu-admin-brand-caption {
+    display: block;
+    color: var(--yatu-secondary);
+    font-size: .75rem;
+}
+
+.yatu-admin-nav {
+    padding: 1.5rem 1rem;
+}
+
+.yatu-admin-nav-label,
+.yatu-admin-eyebrow {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.yatu-admin-nav-label {
+    margin: 0 .75rem .5rem;
+    color: var(--yatu-secondary);
+}
+
+.yatu-admin-nav-list {
+    list-style: none;
+}
+
+.yatu-admin-nav-item {
+    display: flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    gap: .625rem;
+    border-radius: .5rem;
+    padding: .5rem .75rem;
+    color: var(--yatu-secondary);
+}
+
+.yatu-admin-nav-item:is(:any-link:hover, [aria-current='page']) {
+    background: var(--yatu-admin-selected);
+    color: var(--yatu-hover);
+}
+
+.yatu-admin-nav-item[aria-current='page'] {
+    font-weight: 700;
+}
+
+.yatu-admin-nav-branch {
+    margin: .25rem 0 0 1.25rem;
+    border-inline-start: 1px solid var(--yatu-border);
+}
+
+.yatu-admin-nav-preview {
+    display: block;
+}
+
+.yatu-admin-nav-preview small {
+    display: block;
+    font-size: .75rem;
+}
+
+.yatu-admin-nav-footer {
+    margin-block-start: 1rem;
+    border-block-start: 1px solid var(--yatu-border);
+    padding-block-start: 1rem;
+}
+
+.yatu-admin-drawer {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    overflow: hidden;
+    background: transparent;
+    color: inherit;
+}
+
+.yatu-admin-drawer::backdrop {
+    background: rgb(15 23 42 / .48);
+}
+
+.yatu-admin-drawer-content {
+    inline-size: min(19rem, calc(100% - 2.75rem));
+    block-size: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    background: var(--yatu-surface);
+}
+
+html:has(.yatu-admin-drawer[open]) {
+    overflow: hidden;
+}
+
+.yatu-admin-main {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    padding: 1.25rem 1rem 3rem;
+    scroll-margin-block-start: var(--yatu-admin-topbar-height);
+}
+
+.yatu-admin-main :is(a, button) {
+    scroll-margin-block-start: calc(var(--yatu-admin-topbar-height) + .5rem);
+}
+
+.yatu-admin-breadcrumb,
+.yatu-admin-breadcrumb li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.yatu-admin-breadcrumb {
+    color: var(--yatu-secondary);
+}
+
+.yatu-admin-breadcrumb a {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    color: var(--yatu-hover);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.yatu-admin-breadcrumb .yatu-icon {
+    inline-size: .875rem;
+    block-size: .875rem;
+}
+
+.yatu-admin .yatu-icon {
+    flex: none;
+}
+
+.yatu-button {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    padding: .5rem 1rem;
+    font-weight: 600;
+}
+
+.yatu-button--primary {
+    background: var(--yatu-primary);
+    color: var(--yatu-on-primary);
+}
+
+.yatu-button--primary:hover:enabled, a.yatu-button--primary:hover {
+    background: var(--yatu-hover);
+}
+
+.yatu-button--ghost,
+.yatu-button--outline {
+    color: var(--yatu-hover);
+}
+
+.yatu-button--outline {
+    border-color: var(--yatu-border);
+    background: var(--yatu-surface);
+}
+
+.yatu-button--ghost:hover:enabled, a.yatu-button--ghost:hover,
+.yatu-button--outline:hover:enabled, a.yatu-button--outline:hover {
+    background: var(--yatu-admin-selected);
+}
+
+.yatu-button:disabled {
+    opacity: .55;
+}
+
+.yatu-button--sm {
+    padding-inline: .625rem;
+}
+
+.yatu-button--sm .yatu-icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+}
+
+.yatu-button--icon {
+    inline-size: 2.75rem;
+    padding: 0;
+}
+
+.yatu-overview-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    margin-block: .75rem 1.25rem;
+}
+
+.yatu-admin-tile-icon {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: .5rem;
+}
+
+.yatu-overview-heading h1,
+.yatu-overview-welcome h2 {
+    font-size: clamp(1.5rem, 4vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.yatu-overview-heading p,
+.yatu-overview-welcome p:not(.yatu-admin-eyebrow),
+.yatu-overview-grid p {
+    margin-block-start: .5rem;
+    color: var(--yatu-secondary);
+    overflow-wrap: anywhere;
+}
+
+.yatu-overview-welcome {
+    display: grid;
+    min-block-size: 12rem;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid var(--yatu-admin-selected);
+    border-radius: .75rem;
+    padding: 1.25rem;
+    background: color-mix(in srgb, var(--yatu-primary) 7%, var(--yatu-surface));
+}
+
+.yatu-overview-welcome .yatu-admin-eyebrow {
+    margin-block-end: .75rem;
+    color: var(--yatu-hover);
+}
+
+.yatu-overview-illustration {
+    display: none;
+    color: var(--yatu-hover);
+}
+
+.yatu-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    margin-block-start: 1rem;
+}
+
+.yatu-card {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    border: 1px solid var(--yatu-border);
+    border-radius: .75rem;
+    padding: 1.25rem;
+    background: var(--yatu-surface);
+    box-shadow: 0 2px 8px rgb(15 23 42 / .04);
+}
+
+.yatu-card-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.yatu-card-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.yatu-card-footer {
+    margin-block-start: auto;
+    padding-block-start: 1rem;
+}
+
+@media (min-width: 40rem) {
+    .yatu-overview-welcome {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 1.5rem;
+    }
+
+    .yatu-overview-illustration {
+        display: block;
+    }
+}
+
+@media (min-width: 64rem) {
+    .yatu-admin {
+        grid-template-columns: var(--yatu-admin-sidebar-width) minmax(0, 1fr);
+    }
+
+    .yatu-admin-sidebar {
+        position: sticky;
+        inset-block-start: 0;
+        display: block;
+        block-size: 100vh;
+        block-size: 100dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-inline-end: 1px solid var(--yatu-border);
+        background: var(--yatu-surface);
+    }
+
+    .yatu-admin-menu-toggle,
+    .yatu-admin-mobile-wordmark {
+        display: none;
+    }
+
+    .yatu-admin-topbar-label {
+        display: block;
+    }
+
+    .yatu-admin-topbar,
+    .yatu-admin-main {
+        padding-inline: 1.25rem;
+    }
+}

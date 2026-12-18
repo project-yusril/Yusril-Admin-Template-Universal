@@ -1,0 +1,22 @@
+# Catatan verifikasi referensi
+
+Pada 18 Desember 2026, ketujuh URL README di bawah dibaca melalui `webfetch` dari cabang `main` repositori masing-masing. **Ketujuh URL mengembalikan isi README; tidak ada 404 pada URL yang diperiksa.** Hasil ini berlaku untuk path dan waktu tersebut, bukan jaminan cabang tidak akan berubah. Untuk Anthropic, yang dibaca adalah README plugin, bukan README induk.
+
+| README resmi yang dibaca | Yang dapat diverifikasi dari teks | Keputusan untuk proyek ini |
+| --- | --- | --- |
+| [VoltAgent/awesome-design-md](https://raw.githubusercontent.com/VoltAgent/awesome-design-md/main/README.md) | Bagian *What's Inside Each DESIGN.md* memisahkan suasana, peran warna, tipografi, komponen, tata letak dan perilaku responsif. | Gunakan struktur itu untuk brief lembar antrean. Palet dan komposisi adalah keputusan proyek, bukan salinan merek contoh. |
+| [AgriciDaniel/claude-seo](https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/README.md) | Topik audit mencakup perayapan, pengindeksan, sitemap, `hreflang`, data terstruktur dan Core Web Vitals. | Ubah topik yang relevan menjadi matriks pemeriksaan publik/privat. Tidak mengadopsi klaim hasil trafik. |
+| [anthropics/claude-plugins-official: frontend-design](https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/plugins/frontend-design/README.md) | *What It Does* menekankan arah estetis yang khas, tipografi, warna, dan implementasi sesuai konteks. | Gunakan hierarki judul, angka dan baris untuk menjelaskan antrean; animasi tidak diperlukan. |
+| [Leonxlnx/taste-skill](https://raw.githubusercontent.com/Leonxlnx/taste-skill/main/README.md) | Bagian *How 2.6 works* membahas menulis kalimat pertama sebelum layout, tujuan tautan yang nyata dan pemeriksaan pada ponsel. | Pasangkan pertanyaan di hero dengan tautan langsung ke tiga baris yang menjawabnya. |
+| [vercel-labs/agent-skills](https://raw.githubusercontent.com/vercel-labs/agent-skills/main/README.md) | Entri `web-design-guidelines` menyebut fokus terlihat, semantik, pengurangan gerak, sentuhan, dan bahasa. | Jadikan fokus, label bahasa dan keterbacaan status bagian dari penerimaan, tanpa menentukan framework. |
+| [microsoft/playwright-cli](https://raw.githubusercontent.com/microsoft/playwright-cli/main/README.md) | README mendokumentasikan snapshot halaman, tangkapan layar, perubahan ukuran viewport dan interaksi papan ketik. | Tentukan bentuk bukti LP-01 sampai LP-04; pemeriksaan manual dengan browser yang tersedia juga sah. |
+| [elementalsouls/Claude-BugHunter](https://raw.githubusercontent.com/elementalsouls/Claude-BugHunter/main/README.md) | README menguraikan lingkup red-team eksternal, otorisasi dan penyamaran data pribadi dalam bukti. | Hanya prinsip pembatasan lingkup dan sanitasi bukti yang relevan. Alat dan alur ofensif tidak digunakan. |
+
+**Batas verifikasi:** yang diperiksa adalah pernyataan dalam README, bukan perilaku paket, isi seluruh repositori, keamanan dependensi, atau kinerja produk. Tidak ada paket, plugin, atau integrasi yang dipasang. [Spesifikasi landing](landing-page.md), [brief visual](DESIGN.md), dan [kebijakan SEO](seo.md) menetapkan persyaratan proyek; tidak satu pun merupakan laporan pengujian situs aktif.
+
+## Cara memakai referensi saat proyek mulai dibangun
+
+1. Desainer menulis brief milik YATU, memasangkan satu manfaat dengan satu contoh data dan menentukan copy ID/EN sebelum menggambar layout. Jangan menyalin kode, logo, font atau palet khas produk pada katalog inspirasi. Periksa lisensi masing-masing aset, bukan hanya lisensi repo kurasi.
+2. Saat review UI, ambil aturan Vercel yang terkait **web platform** (semantik, focus, ukuran target, state, waktu muat), bukan aturan yang mengharuskan React/Next.js. Cocokkan dengan kontrak Blade/Livewire dan screenshot YATU. Untuk setiap temuan catat elemen, task pengguna yang terganggu, perubahan minimum dan bukti setelah perbaikan.
+3. QA memakai Playwright untuk memeriksa DOM, keyboard, console dan network pada halaman lokal/fixture. Jalankan [matriks tes](testing.md) di CI untuk regresi; bug report berisi hasil harapan/aktual, dampak, revisi dan bukti tanpa data pribadi. Jangan memberikan token, isi unggahan atau akses produksi ke plugin.
+4. Jika kelak mengadopsi paket/skill, pin commit/tag dan lisensinya dalam inventaris dependency, tinjau file instruksi dan izin proses, uji di workspace disposable, dokumentasikan rollback. Cabang `main` bukan lockfile, dan petunjuk pihak ketiga tidak dapat mengganti aturan proyek atau memberi persetujuan menjalankan alat.

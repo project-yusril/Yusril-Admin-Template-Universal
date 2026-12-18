@@ -1,0 +1,30 @@
+@import 'tailwindcss' source(none);
+@import './components/admin-shell.css';
+@import './components/template-gallery.css';
+
+@source '../views';
+@source '../js';
+
+:root {
+    --yatu-bg: #f8f8ff;
+    --yatu-surface: #ffffff;
+    --yatu-text: #0f172a;
+    --yatu-secondary: #475569;
+    --yatu-border: #e2e8f0;
+    --yatu-primary: #7c3aed;
+    --yatu-hover: #6d28d9;
+    --yatu-on-primary: #ffffff;
+    --yatu-focus: #6d28d9;
+}
+
+@theme inline {
+    --color-canvas: var(--yatu-bg);
+    --color-surface: var(--yatu-surface);
+    --color-content: var(--yatu-text);
+    --color-secondary: var(--yatu-secondary);
+    --color-divider: var(--yatu-border);
+    --color-primary: var(--yatu-primary);
+    --color-primary-hover: var(--yatu-hover);
+    --color-on-primary: var(--yatu-on-primary);
+    --color-focus: var(--yatu-focus);
+}
