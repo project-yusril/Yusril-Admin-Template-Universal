@@ -4,7 +4,7 @@ Rancangan ini **bukan migration terpasang**. Development, CI dan produksi memaka
 
 ## ERD inti
 
-**Skema baseline yang sudah diterapkan:** migrations Laravel untuk user/sesi/cache/job, tabel Spatie, `audit_logs`, `user_preferences` (default dashboard), `user_favorites` (key unik per akun), serta tabel `demo_*` untuk dokumen/chunk dan transaksi toko sintetis. Registry template berada di konfigurasi, bukan di tabel `dashboard_templates`. ERD berikut menggambarkan **target rilis**. Gunakan [runbook](deployment.md) untuk memverifikasi target sebelum migrasi, dan [progress](progress.md) untuk bukti.
+**Skema runtime:** migrasi Laravel untuk user/sesi/cache/job, tabel Spatie, `audit_logs`, `user_preferences` (default), `user_favorites`, serta tabel `demo_*` untuk dokumen/chunk privat dan toko sintetis. Task 10 menambah `demo_learning_datasets`, `demo_learning_runs`, dan `demo_learning_epochs`; Task 11 menambah `demo_academic_classes` dan `demo_academic_enrollments`; Task 12 menambah `custom_dashboard_layouts` dengan satu baris per akun, JSONB widget, versi skema, dan revisi. Task 13 memakai tabel dokumen yang sama tanpa migrasi atau indeks FTS baru. Registry ada di konfigurasi, bukan tabel `dashboard_templates`. ERD berikut adalah **target rilis**. Verifikasi target lewat [runbook](deployment.md), lalu cocokan bukti migrasi di [progress](progress.md).
 
 ```mermaid
 erDiagram

@@ -2,14 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Modules\Dashboards\CustomDashboard;
+use App\Modules\Dashboards\CustomLayoutStore;
 use App\Modules\Dashboards\DashboardPreferences;
 use App\Modules\Dashboards\TemplateRegistry;
+use App\Modules\Demo\AcademicPreview;
 use App\Modules\Demo\DashboardPreview;
+use App\Modules\Demo\DeepLearningPreview;
+use App\Modules\Demo\RagSourceSearch;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 final class DashboardTemplateController extends Controller
@@ -119,13 +129,157 @@ final class DashboardTemplateController extends Controller
         $template = $this->registry->available($user)->get($slug);
         abort_unless($template, 404);
 
-        $source = $request->query('return', []);
-        $filters = $this->filters(is_array($source) ? $source : []);
-        $backUrl = route('dashboard.templates.index', $filters);
+        $context = $this->previewContext($request);
+        $backUrl = route('dashboard.templates.index', $context['return'] ?? $this->filters([]));
         $preview = $request->boolean('preview');
-        $data = DashboardPreview::forSlug($slug, $user->id);
+        $documentFilters = $ragParams = $ragSearch = [];
+        try {
+            if ($slug === 'rag-llm') {
+                $ragParams = Validator::make($request->query(), $this->ragRules())->validate();
+                $documentFilters = array_intersect_key($ragParams, array_flip(['document_q', 'document_status']));
+                $query = trim($ragParams['source_q'] ?? '');
+                $topK = (int) ($ragParams['top_k'] ?? 3);
+                $ragSearch = ['query' => $query, 'topK' => $topK, 'results' => RagSourceSearch::search($user->id, $query, $topK)];
+            }
+            $data = match ($slug) {
+                'deep-learning' => DeepLearningPreview::data($request->query()),
+                'academic' => AcademicPreview::data($request->query()),
+                'custom' => CustomDashboard::data($user),
+                default => DashboardPreview::forSlug($slug, $user->id, $documentFilters),
+            };
+        } catch (ValidationException $exception) {
+            $query = ['slug' => $slug, ...$context];
+            $errorKeys = array_keys($exception->errors());
+            if ($slug === 'rag-llm') {
+                $query += Validator::make($request->query(), array_diff_key($this->ragRules(), $exception->errors()))->validated();
+            }
+            if ($slug === 'academic') {
+                foreach (['semester', 'program'] as $key) {
+                    $value = $request->query($key);
+                    if (is_string($value) && ! array_key_exists($key, $exception->errors())) {
+                        $query[$key] = $value;
+                    }
+                }
+            }
+            $target = match ($slug) {
+                'rag-llm' => array_intersect(['source_q', 'top_k'], $errorKeys) ? '#source-search' : '#documents',
+                'academic' => array_intersect(['semester', 'program'], $errorKeys) ? '#schedule' : '#schedule-check',
+                default => '#runs',
+            };
+            throw $exception->redirectTo(route('dashboards.show', $query).$target);
+        }
 
-        return view('admin.dashboard-preview', compact('template', 'data', 'preview', 'backUrl'));
+        return view('admin.dashboard-preview', compact('template', 'data', 'preview', 'backUrl', 'context', 'documentFilters', 'ragParams', 'ragSearch'));
+    }
+
+    public function ragSource(Request $request, string $document, string $version, string $ordinal): Response
+    {
+        $user = $request->user();
+        abort_unless($this->registry->available($user)->has('rag-llm'), 404);
+        $documentId = filter_var($document, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        abort_unless($documentId !== false && (int) $version <= 2147483647 && (int) $ordinal <= 2147483647, 404);
+
+        $source = RagSourceSearch::source($user->id, $documentId, (int) $version, (int) $ordinal);
+        abort_if($source === null, 404);
+
+        $rules = $this->ragRules();
+        $validator = Validator::make($request->query(), $rules);
+        $validator->passes();
+        $params = array_intersect_key($request->query(), array_diff_key($rules, $validator->errors()->toArray()));
+        $backUrl = route('dashboards.show', ['slug' => 'rag-llm', ...$this->previewContext($request), ...$params]);
+
+        return response()->view('admin.rag-source', compact('source', 'backUrl'), 200, ['Referrer-Policy' => 'no-referrer']);
+    }
+
+    public function saveCustomLayout(Request $request): JsonResponse|RedirectResponse|Response
+    {
+        $user = $request->user();
+        $template = $this->registry->available($user)->get('custom');
+        abort_unless($template, 404);
+        $source = $request->input('return');
+        $filters = $this->filters(is_array($source) ? $source : []);
+        $context = is_array($source) && $source ? ['return' => $filters] : [];
+        $destination = route('dashboards.show', ['slug' => 'custom', ...$context]);
+        $data = CustomDashboard::data($user);
+
+        try {
+            $input = $request->validate([
+                'expected_revision' => ['required', 'integer', 'min:0', 'max:'.(PHP_INT_MAX - 1)],
+                'action' => ['required', 'string', Rule::in(['save', 'import', 'reset'])],
+                'layout' => ['required_unless:action,reset', 'nullable', 'string', 'max:'.CustomDashboard::MAX_JSON],
+                'confirm_reset' => ['accepted_if:action,reset'],
+            ]);
+            $layout = $input['action'] === 'reset'
+                ? CustomDashboard::defaults($data['catalog'])
+                : CustomDashboard::decode($input['layout']);
+        } catch (ValidationException $exception) {
+            if ($request->expectsJson()) {
+                throw $exception;
+            }
+
+            $raw = $request->input('layout');
+            $old = $request->input('action') === 'import' && is_string($raw) && strlen($raw) <= CustomDashboard::MAX_JSON
+                ? ['action' => 'import', 'layout' => $raw] : [];
+
+            return redirect($destination)->withErrors($exception->errors())->withInput($old);
+        }
+
+        foreach ($layout['widgets'] as $widget) {
+            abort_unless(isset($data['catalog'][$widget['type']]), 403);
+        }
+
+        $saved = CustomLayoutStore::write($user->id, (int) $input['expected_revision'], $layout);
+        if ($saved === null) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('Your layout changed in another tab.')], 409);
+            }
+
+            $data = CustomDashboard::data($user);
+            $data['conflict'] = true;
+            $data['submittedLayout'] = $input['action'] === 'reset' ? null : $layout;
+            if ($input['action'] === 'reset' && ! empty($input['layout'])) {
+                try {
+                    $data['submittedLayout'] = CustomDashboard::decode($input['layout']);
+                } catch (ValidationException) {
+                    // An invalid draft is not needed to reset the saved layout.
+                }
+            }
+            if ($data['submittedLayout'] !== null) {
+                $data['submittedLayout']['widgets'] = array_values(array_filter(
+                    $data['submittedLayout']['widgets'], fn (array $widget) => isset($data['catalog'][$widget['type']]),
+                ));
+            }
+            $preview = false;
+            $backUrl = route('dashboard.templates.index', $filters);
+
+            return response()->view('admin.dashboard-preview', compact('template', 'data', 'preview', 'backUrl', 'context'), 409);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json($saved);
+        }
+
+        return redirect($destination)->with('status', __('Layout saved.'))->with('custom_layout_saved', $saved['revision']);
+    }
+
+    private function previewContext(Request $request): array
+    {
+        $source = $request->query('return', []);
+
+        return array_filter([
+            'preview' => $request->boolean('preview') ? 1 : null,
+            'return' => is_array($source) && $source ? $this->filters($source) : null,
+        ]);
+    }
+
+    private function ragRules(): array
+    {
+        return [
+            'document_q' => ['nullable', 'string', 'max:100', 'regex:/\A[^\x00]*\z/u'],
+            'document_status' => ['nullable', 'string', Rule::in(DashboardPreview::DOCUMENT_STATUSES)],
+            'source_q' => ['nullable', 'string', 'max:160', 'regex:/\A[^\x00]*\z/u'],
+            'top_k' => ['nullable', 'integer', 'between:1,5'],
+        ];
     }
 
     private function filters(array $query): array

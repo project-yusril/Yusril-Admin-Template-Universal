@@ -1,6 +1,6 @@
 # Runbook lingkungan, deployment dan pemulihan
 
-**Status:** fondasi Laravel, database lokal, sesi login, izin Admin/Viewer, seed sintetis, galeri dua template, dan Preview baca-saja sudah diuji pada workstation Windows Yusril. Compose dan deployment produksi belum tersedia. Untuk preview publik, buka `docs/preview/index.html`.
+**Status:** fondasi Laravel, database lokal, sesi login, izin Admin/Viewer, seed sintetis, galeri lima template, dan Preview baca-saja sudah diuji pada workstation Windows Yusril. Migrasi Task 10–12 diuji hanya di `yatu_test`. Compose dan deployment produksi belum tersedia. Untuk preview publik, buka `docs/preview/index.html`.
 
 ## Matriks kompatibilitas dan preflight
 
@@ -76,7 +76,7 @@ Jika `APP_KEY` pada `.env.testing` masih kosong, buat kunci terpisah dengan `php
 2. Opsional: setelah memilih akun pemilik, isi database development dengan `& .\scripts\yatu-local.ps1 development { $env:YATU_DEMO_SEED_ENABLED = 'true'; try { & $Php artisan yatu:demo:seed --owner=<ID-AKUN> } finally { Remove-Item Env:YATU_DEMO_SEED_ENABLED -ErrorAction SilentlyContinue } }`. Ganti `<ID-AKUN>` dengan ID numerik. Pada mesin lain terapkan flag hanya pada proses lokal (contoh POSIX: `YATU_DEMO_SEED_ENABLED=true php artisan yatu:demo:seed --owner=123`). Jangan cache konfigurasi dengan flag aktif. Seed tidak membuat akun, tidak mengganti autentikasi/role dan tidak memanggil layanan eksternal. Flag mati secara default dan perintah menolak production.
 3. Buka `/login`; setelah masuk workspace, `/admin/access` hanya dapat dibuka oleh akun dengan `users.all-users.view`. Ini pemeriksaan izin, bukan pengelolaan pengguna. Logout tersedia sebagai submit POST pada header.
 
-Untuk upgrade instalasi lokal yang sudah memiliki role, jalankan migrasi biasa dan ulangi `php artisan db:seed --class=YatuRolesSeeder` pada database development yang sudah diverifikasi. Seeder tersebut menambahkan izin lihat dua template untuk role Admin/Viewer, tanpa membuat akun. Jangan gunakan ini sebagai prosedur produksi bila perubahan izin belum disetujui.
+Untuk upgrade instalasi lokal yang sudah memiliki role, jalankan migrasi biasa dan ulangi `php artisan db:seed --class=YatuRolesSeeder` pada database development yang sudah diverifikasi. Seeder memberikan izin melihat lima template untuk role Admin/Viewer, tanpa membuat akun. Untuk mengisi fixture Deep Learning, Akademik dan sumber widget Custom, jalankan ulang seed demo dengan owner yang sudah ada menggunakan prosedur di atas. Jangan gunakan ini sebagai prosedur produksi bila perubahan izin belum disetujui.
 
 ### Menjalankan layanan di Windows atau Linux
 
@@ -84,10 +84,10 @@ Jalankan tiap perintah di terminal sendiri dari root aplikasi; Ctrl+C untuk meng
 
 | Terminal | Perintah target | Pemeriksaan sehat |
 |---|---|---|
-| Web | `php artisan serve --host=127.0.0.1 --port=8000` | Halaman publik tampil, halaman privat anonim menuju login. Bukan server produksi. |
+| Web | `php artisan serve --host=127.0.0.1 --port=8000` | `/` menampilkan halaman fondasi Laravel, bukan landing rilis. Rute privat tanpa sesi menuju `/login`. Bukan server produksi. |
 | Aset | `npm run dev -- --host 127.0.0.1` | Aset lokal termuat, tidak ada CDN/fallback eksternal. |
-| Worker | `php artisan queue:work --tries=3 --timeout=60` | Fixture job berpindah queued → processing → ready/failed; timeout harus **lebih pendek** dari `retry_after` dengan margin terminasi. Sesuaikan per jenis job. |
-| Scheduler | `php artisan schedule:work` | Jadwal milik aplikasi dieksekusi sekali; di produksi gunakan satu scheduler/leader yang ditetapkan. |
+| Worker (target) | `php artisan queue:work --tries=3 --timeout=60` | Setelah job tersedia: status queued → processing → ready/failed; timeout harus **lebih pendek** dari `retry_after` dengan margin terminasi. |
+| Scheduler (target) | `php artisan schedule:work` | Setelah jadwal tersedia: setiap tugas dieksekusi sekali; di produksi gunakan satu scheduler/leader yang ditetapkan. |
 
 **Opsi Docker Compose (rancangan, manifest belum ada).** Sediakan services `web` (PHP + `pdo_pgsql`), `db` (PostgreSQL dengan named volume), `worker`, `scheduler`, dan profile `assets`; image/version dipin. Internal `DB_HOST=db`; publish hanya port web loopback untuk dev. Healthcheck `pg_isready` dan readiness aplikasi; database tidak perlu port publik. `web/worker/scheduler` memakai image/config/secret yang sama. Setelah manifest tersedia dan target volume dikonfirmasi: `docker compose config --quiet`, `docker compose up -d db web`, `docker compose exec web php artisan migrate`, lalu `docker compose up -d worker scheduler`. Jangan memakai `down -v` sebagai prosedur pemulihan. Windows membutuhkan Docker Desktop/WSL2 yang tersedia; Linux membutuhkan Compose plugin dan akses daemon yang sesuai. Redis hanya sebagai profil tambahan.
 

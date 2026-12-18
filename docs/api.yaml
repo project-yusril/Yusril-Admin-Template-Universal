@@ -3,8 +3,10 @@ info:
   title: YATU API
   version: 1.0.0
   description: |
-    Spesifikasi target bagian 14, bukan daftar rute terpasang. Semua operasi memakai JSON.
-    Fortify mengelola login web, logout, verifikasi email, lupa/reset sandi, 2FA dan kode
+    Spesifikasi target bagian 14, bukan daftar rute terpasang. Lihat dashboards.md bagian
+    Registri runtime untuk rute Blade (termasuk pencarian sumber RAG dan editor Custom).
+    Semua operasi rilis memakai JSON. Pada target, Fortify mengelola login web,
+    logout, verifikasi email, lupa/reset sandi, 2FA dan kode
     pemulihan; ID sesi diregenerasi setelah login. Sanctum menerima bearer token ATAU sesi
     first-party. Untuk mutasi dengan sesi, kirim X-XSRF-TOKEN dari cookie XSRF-TOKEN;
     kegagalan CSRF menghasilkan 419. Token tidak membebaskan pemeriksaan policy/ability.

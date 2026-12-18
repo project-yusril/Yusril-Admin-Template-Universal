@@ -14,6 +14,8 @@ final class DemoSeeder
     {
         $this->seedDocuments($db, $ownerId);
         $this->seedCommerce($db);
+        $this->seedLearning($db);
+        AcademicDemoSeeder::seed($db);
     }
 
     private function seedDocuments(Connection $db, int $ownerId): void
@@ -128,6 +130,36 @@ final class DemoSeeder
             'shipping_amount' => 0,
             'refunded_at' => '2026-06-01 03:00:00+00',
         ]);
+    }
+
+    private function seedLearning(Connection $db): void
+    {
+        $dataset = ['demo_batch' => self::BATCH, 'dataset_key' => 'bentuk', 'version' => 1];
+        $this->upsert($db, 'demo_learning_datasets', $dataset, ['validation_split' => 'validation-v1']);
+        $datasetId = $db->table('demo_learning_datasets')->where($dataset)->soleValue('id');
+
+        foreach ([
+            'DL-A' => ['completed', [[0.80, 0.90, 0.010], [0.40, 0.60, 0.005], [0.00, null, 0.005]]],
+            'DL-B' => ['failed', [[0.75, 0.85, 0.010], [0.50, 0.55, 0.005]]],
+        ] as $runKey => [$status, $epochs]) {
+            $run = ['dataset_id' => $datasetId, 'run_key' => $runKey];
+            $this->upsert($db, 'demo_learning_runs', $run, ['status' => $status]);
+            $runId = $db->table('demo_learning_runs')->where($run)->soleValue('id');
+
+            foreach ($epochs as $index => [$trainLoss, $validationLoss, $learningRate]) {
+                $epoch = $index + 1;
+                $evaluation = $runKey === 'DL-A' && $epoch === 2;
+                $this->upsert($db, 'demo_learning_epochs', ['run_id' => $runId, 'epoch' => $epoch], [
+                    'train_loss' => $trainLoss,
+                    'validation_loss' => $validationLoss,
+                    'learning_rate' => $learningRate,
+                    'checkpoint_code' => substr($runKey, -1).'-'.$epoch,
+                    'true_positives' => $evaluation ? 8 : null,
+                    'false_positives' => $evaluation ? 2 : null,
+                    'false_negatives' => $evaluation ? 2 : null,
+                ]);
+            }
+        }
     }
 
     private function upsert(Connection $db, string $table, array $key, array $attributes): void

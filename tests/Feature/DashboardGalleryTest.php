@@ -29,9 +29,9 @@ it('orders the available dashboard cards and restores the gallery view from the 
         ->assertViewHas('templates', fn (Collection $templates) => $templates->pluck('slug')->all() === $slugs)
         ->assertViewHas('filters', fn (array $filters) => $filters['sort'] === $sort && $filters['view'] === $view);
 })->with([
-    'featured grid' => ['featured', 'grid', ['ecommerce', 'rag-llm']],
-    'ascending list' => ['name-asc', 'list', ['ecommerce', 'rag-llm']],
-    'descending list' => ['name-desc', 'list', ['rag-llm', 'ecommerce']],
+    'featured grid' => ['featured', 'grid', ['ecommerce', 'rag-llm', 'deep-learning', 'academic', 'custom']],
+    'ascending list' => ['name-asc', 'list', ['academic', 'custom', 'deep-learning', 'ecommerce', 'rag-llm']],
+    'descending list' => ['name-desc', 'list', ['rag-llm', 'ecommerce', 'deep-learning', 'custom', 'academic']],
 ]);
 
 it('restores an allowed selection, confirmation and included pages without saving a default', function () {
@@ -43,7 +43,7 @@ it('restores an allowed selection, confirmation and included pages without savin
         'confirm' => 1,
         'pages' => 1,
     ]))->assertOk()
-        ->assertViewHas('templates', fn (Collection $templates) => $templates->pluck('slug')->all() === ['rag-llm'])
+        ->assertViewHas('templates', fn (Collection $templates) => $templates->pluck('slug')->all() === ['rag-llm', 'deep-learning'])
         ->assertViewHas('selected', fn (?array $selected) => ($selected['slug'] ?? null) === 'rag-llm')
         ->assertViewHas('filters', fn (array $filters) => $filters['category'] === 'ai-data' && $filters['selected'] === 'rag-llm')
         ->assertViewHas('confirm', true)->assertViewHas('allPages', true);
@@ -82,7 +82,7 @@ it('does not list or resolve a selected dashboard without permission or when dis
 
     $this->actingAs($viewer)->get(route('dashboard.templates.index', ['selected' => 'rag-llm', 'confirm' => 1, 'pages' => 1]))
         ->assertOk()
-        ->assertViewHas('templates', fn (Collection $templates) => $templates->pluck('slug')->all() === ['ecommerce'])
+        ->assertViewHas('templates', fn (Collection $templates) => $templates->pluck('slug')->all() === ($disabled ? ['ecommerce', 'deep-learning', 'academic', 'custom'] : ['ecommerce']))
         ->assertViewHas('selected', fn (?array $selected) => $selected === null)
         ->assertViewHas('filters', fn (array $filters) => $filters['selected'] === 'none')
         ->assertViewHas('confirm', false)->assertViewHas('allPages', false)
@@ -154,13 +154,87 @@ it('renders the seeded e-commerce order, refund, invoice and stock preview', fun
     config(['yatu.demo_seed_enabled' => true]);
     $viewer = User::factory()->create()->assignRole('Viewer');
     $this->artisan('yatu:demo:seed', ['--owner' => (string) $viewer->id])->assertSuccessful();
+    $refund = (array) DB::table('demo_refunds')->where('idempotency_key', 'yatu-demo-v1:ORD-1:refund:B-01')->first();
+    unset($refund['id']);
+    DB::table('demo_refunds')->insert([...$refund, 'idempotency_key' => 'outside-cutoff', 'refunded_at' => '2026-06-01 17:00:00+00']);
+    DB::table('demo_payments')->insert([
+        'order_id' => $refund['order_id'], 'idempotency_key' => 'payment-outside-cutoff', 'invoice_number' => 'INV-LATER',
+        'amount' => 10000, 'paid_at' => '2026-06-01 17:00:00+00',
+    ]);
 
     $this->actingAs($viewer)->get(route('dashboards.show', ['slug' => 'ecommerce', 'preview' => 1]))
         ->assertOk()
+        ->assertViewHas('data', fn (array $data) => $data['netGoods'] === 90000 && $data['netCash'] === 109000
+            && $data['aov'] === 90000 && $data['returnedUnits'] === 1)
         ->assertSeeText('Demo Data')
+        ->assertSeeText('Average order value (AOV)')->assertSeeText('Returned units')
+        ->assertSeeText('Rp90.000')->assertSeeText('Rp109.000')
         ->assertSeeText('ORD-1')
         ->assertSeeText('INV-ORD-1')
+        ->assertDontSeeText('INV-LATER')
         ->assertSeeText('Rp49.500')
         ->assertSeeText('A-01')
         ->assertSeeText('B-01');
+});
+
+it('shows a dash for AOV when the paid-order cohort is empty', function () {
+    DB::table('demo_orders')->where('demo_batch', 'yatu-demo-v1')->update([
+        'paid_at' => '2026-06-01 17:00:00+00',
+    ]);
+
+    $this->actingAs(User::factory()->create()->assignRole('Viewer'))
+        ->get(route('dashboards.show', ['slug' => 'ecommerce', 'preview' => 1]))
+        ->assertOk()
+        ->assertViewHas('data', fn (array $data) => $data['aov'] === null && $data['returnedUnits'] === 0)
+        ->assertSeeText('—')->assertSeeText('The demo store has no orders for this cohort.');
+});
+
+it('scopes filtered RAG counts and excerpts to the active owner without changing the saved start page', function () {
+    config(['yatu.demo_seed_enabled' => true]);
+    $admin = User::factory()->create()->assignRole('Admin');
+    $viewer = User::factory()->create()->assignRole('Viewer');
+    foreach ([$admin, $viewer] as $owner) {
+        $this->artisan('yatu:demo:seed', ['--owner' => (string) $owner->id])->assertSuccessful();
+    }
+
+    $documents = DB::table('demo_documents');
+    $adminDocument = (clone $documents)->where('owner_id', $admin->id)->sole();
+    $viewerDocument = (clone $documents)->where('owner_id', $viewer->id)->sole();
+    (clone $documents)->where('id', $adminDocument->id)->update(['filename' => 'Handbook_100%.txt']);
+    (clone $documents)->where('id', $viewerDocument->id)->update(['filename' => 'Handbook-private.txt']);
+    $failedDocument = $documents->insertGetId([
+        ...collect($adminDocument)->except('id')->all(), 'filename' => 'Handbook-draft.txt', 'status' => 'failed', 'version' => 2,
+    ]);
+    $chunks = DB::table('demo_document_chunks');
+    (clone $chunks)->where('document_id', $viewerDocument->id)->update(['body' => 'Viewer-only excerpt']);
+    $chunks->insert(['document_id' => $failedDocument, 'version' => 2, 'ordinal' => 1, 'start_word' => 1, 'end_word' => 3, 'body' => 'Failed indexing excerpt']);
+
+    $this->actingAs($admin)->post(route('dashboard.templates.apply', 'ecommerce'), ['expected_default' => 'gallery'])->assertRedirect();
+    $gallery = ['q' => 'rag', 'view' => 'list', 'selected' => 'rag-llm'];
+    $preview = ['slug' => 'rag-llm', 'preview' => 1, 'return' => $gallery];
+    $this->get(route('dashboards.show', [...$preview, 'document_q' => ' hAnDbOoK ', 'document_status' => 'ready']))
+        ->assertOk()->assertSeeText('Read-only preview')->assertSeeText('Handbook_100%.txt')->assertSeeText('Loket buka Senin')
+        ->assertDontSee('Handbook-private.txt')->assertDontSee('Viewer-only excerpt')->assertDontSee('Handbook-draft.txt')
+        ->assertViewHas('backUrl', fn (string $url) => str_contains($url, 'q=rag') && str_contains($url, 'view=list'))
+        ->assertViewHas('data', fn (array $data) => $data['documents']->count() === 1 && $data['readyCount'] === 1 && $data['chunkCount'] === 3);
+    $this->get(route('dashboards.show', [...$preview, 'document_q' => '_100%']))
+        ->assertOk()->assertViewHas('data', fn (array $data) => $data['documents']->pluck('filename')->all() === ['Handbook_100%.txt']);
+    $this->get(route('dashboards.show', [...$preview, 'document_status' => 'failed']))
+        ->assertOk()->assertSeeText('Handbook-draft.txt')->assertDontSee('Failed indexing excerpt')
+        ->assertViewHas('data', fn (array $data) => $data['documents']->count() === 1 && $data['readyCount'] === 0 && $data['chunkCount'] === 0);
+    $this->get(route('dashboards.show', [...$preview, 'document_q' => 'private']))
+        ->assertOk()->assertSeeText('No documents match these filters.')->assertDontSee('Viewer-only excerpt')
+        ->assertViewHas('data', fn (array $data) => $data['documents']->isEmpty() && $data['readyCount'] === 0 && $data['chunkCount'] === 0);
+    $this->get(route('admin.overview'))->assertRedirect(route('dashboards.show', 'ecommerce'));
+    expect(DB::table('audit_logs')->where('actor_id', $admin->id)->where('action', 'dashboard.default_changed')->count())->toBe(1);
+
+    $this->actingAs($viewer)->get(route('dashboards.show', [...$preview, 'document_q' => 'handbook']))
+        ->assertOk()->assertSeeText('Handbook-private.txt')->assertSeeText('Viewer-only excerpt')
+        ->assertDontSee('Handbook_100%.txt')->assertDontSee('Loket buka Senin')
+        ->assertViewHas('data', fn (array $data) => $data['documents']->count() === 1 && $data['chunkCount'] === 3);
+    $this->getJson(route('dashboards.show', [...$preview, 'document_status' => 'unknown', 'document_q' => ['handbook']]))
+        ->assertUnprocessable()->assertJsonValidationErrors(['document_status', 'document_q']);
+    $this->from(route('dashboard.templates.index'))->get(route('dashboards.show', [...$preview, 'document_status' => 'unknown']))
+        ->assertRedirectContains('/dashboards/rag-llm?preview=1')
+        ->assertRedirectContains('#documents')->assertSessionHasErrors('document_status');
 });

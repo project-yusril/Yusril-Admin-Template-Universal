@@ -18,8 +18,8 @@
     $status = session('status');
     $error = session('error');
     $hasError = $error || $errors->any();
-    $previewAssets = ['ecommerce', 'rag-llm'];
-    $pageAnchors = ['rag-llm' => ['documents'], 'ecommerce' => ['orders', 'inventory']];
+    $previewAssets = ['ecommerce', 'rag-llm', 'deep-learning', 'academic', 'custom'];
+    $pageAnchors = ['rag-llm' => ['documents', 'source-search'], 'ecommerce' => ['orders', 'inventory'], 'deep-learning' => ['runs'], 'academic' => ['schedule'], 'custom' => ['layout']];
 @endphp
 
 <x-yatu.app-shell :title="__('Dashboard Templates')">
@@ -145,7 +145,7 @@
                                                     <path d="M12 5a3 3 0 0 0-6 0 4 4 0 0 0-2 7 4 4 0 0 0 3 7 3 3 0 0 0 5 1m0-15a3 3 0 0 1 6 0 4 4 0 0 1 2 7 4 4 0 0 1-3 7 3 3 0 0 1-5 1V5M4 12h3m10 0h3M8 8h4m0 8h4" />
                                                 </svg>
                                             @else
-                                                <x-yatu.icon :name="in_array($template['icon'], ['layers', 'layout-dashboard', 'shield-check'], true) ? $template['icon'] : 'layout-dashboard'" />
+                                                <x-yatu.icon :name="in_array($template['icon'], ['layers', 'layout-dashboard', 'shield-check', 'network', 'graduation-cap'], true) ? $template['icon'] : 'layout-dashboard'" />
                                             @endif
                                         </span>
                                         <h3>

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'categories' => ['business' => 'Business', 'ai-data' => 'AI & Data'],
+    'categories' => ['business' => 'Business', 'ai-data' => 'AI & Data', 'education' => 'Education', 'custom' => 'Custom'],
     'templates' => [
         'ecommerce' => [
             'enabled' => true,
@@ -19,11 +19,44 @@ return [
             'name' => 'RAG / LLM Dashboard',
             'category' => 'ai-data',
             'icon' => 'brain',
-            'description' => 'Inspect ready documents and trace indexed excerpts to their original sources.',
+            'description' => 'Search ready excerpts in your account and inspect their versioned sources.',
             'tags' => ['AI & Data', 'RAG', 'Knowledge'],
             'features' => ['Private document library', 'Indexed excerpts', 'Source and word ranges', 'Deterministic demo data'],
-            'pages' => ['Overview', 'Documents'],
+            'pages' => ['Overview', 'Documents', 'Source Search'],
             'tech_stack' => ['Laravel', 'Blade', 'PostgreSQL'],
+        ],
+        'deep-learning' => [
+            'enabled' => true,
+            'name' => 'Deep Learning Dashboard',
+            'category' => 'ai-data',
+            'icon' => 'network',
+            'description' => 'Compare synthetic training runs on a versioned dataset and inspect individual checkpoints.',
+            'tags' => ['AI & Data', 'Deep Learning', 'Experiments'],
+            'features' => ['Versioned dataset', 'Train and validation loss', 'Epoch ranges and checkpoint details'],
+            'pages' => ['Overview', 'Runs'],
+            'tech_stack' => ['Laravel', 'Blade', 'PostgreSQL', 'SVG'],
+        ],
+        'academic' => [
+            'enabled' => true,
+            'name' => 'Academic Dashboard',
+            'category' => 'education',
+            'icon' => 'graduation-cap',
+            'description' => 'Browse synthetic class schedules and check room and lecturer conflicts without saving changes.',
+            'tags' => ['Education', 'Academic', 'Scheduling'],
+            'features' => ['Semester and program filters', 'Active enrollment summary', 'Read-only schedule conflict check'],
+            'pages' => ['Overview', 'Schedule'],
+            'tech_stack' => ['Laravel', 'Blade', 'PostgreSQL'],
+        ],
+        'custom' => [
+            'enabled' => true,
+            'name' => 'Custom Dashboard',
+            'category' => 'custom',
+            'icon' => 'layout-dashboard',
+            'description' => 'Arrange permitted widgets in a private layout saved to your account.',
+            'tags' => ['Custom', 'Widgets', 'Personalization'],
+            'features' => ['Keyboard widget editor', 'Revision-aware saving', 'Layout JSON import and reset'],
+            'pages' => ['Overview', 'Layout'],
+            'tech_stack' => ['Laravel', 'Blade', 'Alpine.js', 'PostgreSQL'],
         ],
     ],
 ];

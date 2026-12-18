@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" fill="none">
+  <rect width="640" height="280" fill="#f3edff"/>
+  <rect x="52" y="27" width="536" height="226" rx="16" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="76" y="49" width="25" height="25" rx="6" fill="#ede9fe"/>
+  <path d="M83 56h11v11H83zm0 4h11m-8-6v4m5-4v4" stroke="#6d28d9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700">
+    <text x="111" y="67" fill="#211940" font-size="16">Academic schedule</text>
+    <text x="562" y="66" fill="#6d28d9" font-size="11" text-anchor="end">DEMO TIMETABLE</text>
+  </g>
+  <path d="M76 88h488" stroke="#e2e8f0" stroke-width="2"/>
+  <g fill="#475569" font-family="system-ui, sans-serif" font-size="11" font-weight="600">
+    <text x="117" y="112">08:00</text><text x="206" y="112">09:00</text><text x="295" y="112">10:00</text><text x="384" y="112" text-anchor="end">11:00</text>
+    <text x="76" y="149">R1</text><text x="76" y="184">R2</text><text x="76" y="219">R3</text>
+  </g>
+  <path d="M110 123v107m89-107v107m89-107v107m96-107v107M110 163h274m-274 35h274" stroke="#e2e8f0"/>
+  <rect x="116" y="132" width="135" height="23" rx="5" fill="#ede9fe"/>
+  <rect x="206" y="167" width="130" height="23" rx="5" fill="#ccfbf1"/>
+  <rect x="295" y="202" width="82" height="23" rx="5" fill="#ede9fe"/>
+  <path d="M230 128h61a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5h-61a5 5 0 0 1-5-5v-20a5 5 0 0 1 5-5Z" stroke="#6d28d9" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="404" y="102" width="160" height="128" rx="10" fill="#f8f5ff" stroke="#ede9fe"/>
+  <path d="M420 177h128" stroke="#ddd6fe"/>
+  <g font-family="system-ui, sans-serif" font-weight="700">
+    <text x="420" y="127" fill="#211940" font-size="13">Check schedule</text>
+    <text x="420" y="153" fill="#475569" font-size="11">Candidate slot</text>
+    <text x="438" y="205" fill="#6d28d9" font-size="12">Room conflict</text>
+  </g>
+  <circle cx="425" cy="201" r="6" stroke="#6d28d9" stroke-width="1.5"/>
+  <path d="M425 198v3m0 2v.1" stroke="#6d28d9" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

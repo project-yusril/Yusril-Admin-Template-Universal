@@ -76,6 +76,6 @@ Bedakan niat lokal dari pemberitahuan hasil. Usulan bentuk minimal `detail: {id,
 | `yatu:template-applied` | **Sesudah commit** default pribadi dan audit. Tidak pada klik, batal atau rollback | `{id:'rag-llm', status:'applied'}`; shell mengarahkan ke dashboard. |
 | `yatu:theme-changed` | Tema efektif berubah (preview, pembatalan, Apply atau perubahan sistem); preview tidak menulis preferensi | `{id:'dark', status:'preview'}`; chart membaca ulang token efektif. |
 | `yatu:toast` | Ada pesan lokal untuk diumumkan | `{id:'template-save-failed', status:'error'}`; host memetakan ID ke pesan lokal dan aksi. |
-| `yatu:layout-saved` | **Sesudah commit** versi layout akun/dashboard; jangan kirim saat konflik | `{id:'layout-42', status:'saved'}`; editor keluar dari keadaan belum disimpan. |
+| `yatu:layout-saved` | **Sesudah commit** versi layout; jangan kirim saat konflik | Runtime Custom mengirim `{revision}` setelah redirect sukses. Bentuk `{id:'layout-42', status:'saved'}` tetap target API/event rilis. Lihat [hasil Task 12](progress.md#task-12-custom-dashboard-2026-12-18). |
 
 Pasang listener hanya sekali per pemilik, simpan fungsi pelepas, lepas saat navigasi/unmount. Saat meninjau hasil implementasi, ulang navigasi 20 kali: satu klik harus memicu tepat satu handler, satu notifikasi yang dimaksud, dan tidak meninggalkan instance chart. Periksa seluruh pasangan grup/nama untuk rute langsung, label EN/ID, ikon, fokus keyboard, light/dark, zoom 200%, keadaan gagal, serta Copy berhasil **dan** ditolak.

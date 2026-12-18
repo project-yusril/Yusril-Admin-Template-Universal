@@ -2,7 +2,7 @@
 
 **Status: spesifikasi penerimaan target 1.0.0; skenario berikut belum membuktikan implementasi.** Semua ID, tarif, waktu dan angka di bawah adalah contoh sintetis yang sengaja dibuat tetap agar hasilnya bisa dihitung ulang. Jalankan kelak di lingkungan lokal/uji dengan label **Demo Data**, akun terpisah dan adapter mock tanpa koneksi keluar. Tidak ada pembayaran, inferensi AI atau pelatihan GPU sungguhan. Nama halaman dan aturan akses mengacu pada [menu kerja](modules.md) dan [registri dashboard](dashboards.md).
 
-**Baseline:** demo RAG menampilkan dokumen/chunk milik akun, tanpa upload, retrieval top-k, chat atau streaming. E-Commerce menampilkan fixture order, invoice, refund dan stok, tanpa operasi tulis checkout/refund. Filter RAG, AOV, dan unit retur belum selesai; definisi metrik ada di [kamus metrik](metrics.md), penerimaannya di [handoff](handoff.md), dan bukti aktual di [progress](progress.md).
+**Implementasi Preview:** RAG memfilter dokumen milik akun dan mencari maksimal lima potongan sumber siap berdasarkan kata kunci, dengan detail sumber berizin. Belum ada upload, retrieval semantik, chat atau streaming. E-Commerce menampilkan fixture order, invoice, refund, stok, AOV dan unit retur, tanpa operasi tulis checkout/refund. Deep Learning membandingkan dua run sintetis dengan grafik dan tabel loss/learning rate, serta detail checkpoint tanpa menjalankan training. Definisi metrik ada di [kamus metrik](metrics.md) dan bukti aktual di [progress](progress.md).
 
 ## 1. RAG: dari unggahan ke sitasi
 
@@ -55,6 +55,8 @@
 
 ## 5. Akademik: dari filter ke pemeriksaan bentrok
 
+**Batas Preview:** filter, ringkasan, daftar dan pemeriksaan bentrok memakai fixture bersama yang sintetis. Pemeriksaan hanya membaca data; belum tersedia pengajuan kelas, jadwal per akun atau ekspor berizin. Lihat [bukti Task 11](progress.md#task-11-preview-akademik-2026-12-18).
+
 **Data contoh:** semester `2026-Ganjil`, Program Studi Teknik Informatika. Pada Senin yang sama kelas `TI-A` (3 SKS, dosen D1, ruang R1, 08.00–10.00) diikuti mahasiswa aktif M1 dan M2. Kelas `TI-B` (2 SKS, D2, R2, 10.00–12.00) diikuti M1. Tambahkan satu kelas program lain serta satu kelas TI di semester lain sebagai pembanding yang harus tersaring.
 
 | Langkah | Hasil yang diharapkan |
@@ -64,6 +66,8 @@
 | Tanpa menyimpan kelas tambahan, ekspor jadwal sebagai Analyst dengan izin `academic.reports.export`; ulangi sebagai Viewer tanpa izin ekspor. | Ekspor pertama hanya memuat dua jadwal berizin dari filter yang dipilih. Permintaan kedua ditolak di server, termasuk melalui tautan unduh; baris program atau semester lain tidak bocor. |
 
 ## 6. Custom: dari susunan widget ke layout tersimpan
+
+**Irisan Task 12:** editor web memakai widget `rag.documents`, `commerce.revenue`, dan `academic.classes` sesuai izin sumber. Model satu layout per akun memakai urutan otomatis, bukan koordinat bebas; impor menerima `schemaVersion: 1`, `instance`, `type`, dan `w`, dengan `x: 0`, `y: 0`, `h: 1`, dan `options: {}` opsional. Contoh dan API rilis di bawah tetap target. Lihat [bukti Task 12](progress.md#task-12-custom-dashboard-2026-12-18).
 
 **Data contoh:** akun A dan B mempunyai dashboard `custom`. Akun A membuka layout `L-A` pada dua tab dengan `schemaVersion=1` dan revisi tersimpan 7. A boleh melihat widget resmi `rag.queries`; B tidak. Versi skema menentukan cara membaca konfigurasi; revisi berubah saat penyimpanan dan digunakan untuk mendeteksi konflik.
 

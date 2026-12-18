@@ -2,6 +2,7 @@
 
 import re
 import sys
+from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -33,17 +34,35 @@ class LandingParser(HTMLParser):
         self.links.extend(attrs[k] for k in ("href", "src") if k in attrs)
 
 
+@lru_cache(maxsize=None)
+def markdown_anchors(path):
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(r"^(`{3,}|~{3,}).*?^\1[ \t]*$", "", text, flags=re.M | re.S)
+    anchors = set()
+    for heading in re.findall(r"^ {0,3}#{1,6}[ \t]+(.+)$", text, flags=re.M):
+        slug = re.sub(r"[^\w -]", "", heading.strip().lower()).replace(" ", "-")
+        anchor = slug
+        suffix = 0
+        while anchor in anchors:
+            suffix += 1
+            anchor = f"{slug}-{suffix}"
+        anchors.add(anchor)
+    return anchors
+
+
 def verify():
     links = 0
     for source in [ROOT / "README.md", *DOCS.rglob("*.md")]:
         content = source.read_text(encoding="utf-8")
         for raw in re.findall(r"\[[^\]\n]*\]\(([^)\s]+)\)", content):
             url = urlsplit(raw)
-            if url.scheme or url.netloc or not url.path:
+            if url.scheme or url.netloc or not (url.path or url.fragment):
                 continue
-            target = (source.parent / unquote(url.path)).resolve()
+            target = (source.parent / unquote(url.path)).resolve() if url.path else source
             if not target.is_relative_to(ROOT) or not target.exists():
                 raise ValueError(f"Tautan lokal rusak: {source.name} -> {raw}")
+            if url.fragment and target.suffix == ".md" and unquote(url.fragment) not in markdown_anchors(target):
+                raise ValueError(f"Anchor Markdown tidak ditemukan: {source.name} -> {raw}")
             links += 1
 
     for filename, lang in (("index.html", "id"), ("en.html", "en")):

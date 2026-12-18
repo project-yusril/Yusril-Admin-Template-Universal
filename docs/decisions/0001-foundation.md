@@ -1,6 +1,6 @@
 # ADR-0001: Satu aplikasi, state personal terpisah, demo lokal
 
-**Status:** diterapkan dan [diuji pada baseline dua dashboard](../progress.md); penerapan seluruh kontrak rilis masih berlangsung. **Tanggal:** 2026-12-18.
+**Status:** diterapkan dan [diuji sejak baseline awal](../progress.md#task-69-dua-template-preview-dan-halaman-awal-2026-12-18). [Registri runtime](../dashboards.md#registri-runtime) berkembang sejak keputusan ini; seluruh kontrak rilis belum diterapkan. **Tanggal:** 2026-12-18.
 
 **Konteks.** Tiga puluh tujuh dashboard memiliki shell, identitas akun dan policy yang sama, tetapi akses dokumen, angka stok, transaksi dan layout tidak boleh bercampur. Membuat stack yang berbeda per dashboard meningkatkan biaya instalasi tanpa membantu perjalanan login → pilih default → login ulang.
 

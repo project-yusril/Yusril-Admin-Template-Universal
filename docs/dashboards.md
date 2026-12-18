@@ -2,7 +2,19 @@
 
 **Status: spesifikasi target 1.0.0, bukan daftar fitur yang sudah berjalan.** Setiap baris adalah satu submenu Dashboard Templates, satu kartu galeri, satu tujuan navigasi, dan satu konfigurasi widget. Nama, slug, ikon Lucide dan kategori di bawah adalah identitas registri; terjemahan label tidak mengubah slug.
 
-**Registry yang sudah aktif:** `ecommerce` dan `rag-llm` di `config/dashboards.php`. Keduanya baca-saja; `deep-learning` menyusul setelah [sisa pekerjaan Preview](handoff.md#urutan-implementasi). Angka 12 Showcase dan 37 Extended di bawah adalah target katalog, bukan jumlah yang dihasilkan saat ini.
+## Registri runtime
+
+`config/dashboards.php` menyediakan lima template. Entri harus `enabled` dan akun perlu `dashboards.{slug}.view`. Kelimanya memiliki Preview baca-saja. Bagian Preview bukan halaman modul rilis. Gunakan [panduan pengguna](user-guide.md) dan [bukti per fitur](progress.md); katalog 12 Showcase dan 37 Extended di bawah tetap target.
+
+| Slug | Rute web atau bagian yang tersedia |
+|---|---|
+| `ecommerce` | `GET /dashboards/ecommerce`: Overview, Orders, Inventory. |
+| `rag-llm` | `GET /dashboards/rag-llm`: Overview, Documents, Source Search. Parameter `source_q` maksimal 160 karakter, `top_k` 1–5 (default 3). `GET /dashboards/rag-llm/sources/{document}/{version}/{ordinal}` membuka sumber berizin. |
+| `deep-learning` | `GET /dashboards/deep-learning`: ringkasan dataset, run sintetis, grafik dan checkpoint. |
+| `academic` | `GET /dashboards/academic`: filter jadwal dan simulasi bentrok tanpa simpan. |
+| `custom` | `GET /dashboards/custom`: layout privat. Tanpa `preview=1`, editor tersedia; `POST /dashboards/custom/layout` memakai sesi, CSRF, `expected_revision`, dan aksi `save`, `import`, atau `reset`. Revisi basi mendapat `409`. |
+
+Galeri ada di `GET /dashboard/templates`; `/dashboard` menyelesaikan halaman awal tersimpan. Parameter `preview=1` tidak menulis preferensi atau layout. Ini rute Blade, bukan [API v1](api.yaml).
 
 ## Katalog menurut urutan tampilan
 

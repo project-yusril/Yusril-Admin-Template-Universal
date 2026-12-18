@@ -1,6 +1,8 @@
 # Arsitektur & panduan ekstensi
 
-**Status: rancangan target.** Jalur awal adalah satu deploy Laravel dengan PostgreSQL. Browser bukan sumber kebenaran hak akses, nominal uang, kepemilikan, maupun default dashboard. Baseline memakai `DashboardTemplateController` → `TemplateRegistry` / `DashboardPreferences` / `DashboardPreview`, form Blade biasa untuk mutasi, dan Livewire sebagai sumber Alpine. API v1, event kontrak dan adapter domain pada desain berikut belum terpasang. Lihat [matriks aktual](progress.md) dan [handoff](handoff.md).
+**Runtime:** Laravel dan PostgreSQL, form Blade untuk mutasi, Alpine dari Livewire. Browser bukan sumber kebenaran hak akses, nominal, kepemilikan, atau default. `DashboardTemplateController` memakai `TemplateRegistry` dan `DashboardPreferences`; reader data adalah `DashboardPreview`, `DeepLearningPreview`, `AcademicPreview`, serta `RagSourceSearch` untuk pencarian dan sumber. `CustomDashboard`, `CustomWidgetCatalog`, dan `CustomLayoutStore` mengelola layout privat beserta izin widget dan revisi. Lihat [rute runtime](dashboards.md#registri-runtime), [data](database.md), [matriks aktual](progress.md), dan [handoff](handoff.md).
+
+**Target:** diagram dan kontrak di bawah mencakup API v1, adapter domain, dan event yang lebih luas. Runtime hanya mengirim event layout Custom yang dijelaskan di [kontrak komponen](components.md); tidak ada worker indeks atau checkout.
 
 ```text
 Browser (HTML Blade + Alpine tunggal + Livewire + aset Vite lokal)

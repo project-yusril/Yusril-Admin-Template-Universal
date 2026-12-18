@@ -1,6 +1,8 @@
 # Peta dokumentasi YATU 1.0.0
 
-Pemilik keputusan produk: **Yusril**. Mulai dari [progress](progress.md) untuk mengetahui apa yang benar-benar berjalan, lalu buka [handoff](handoff.md) untuk pekerjaan berikutnya. Dokumen kebutuhan, katalog, desain, API dan data adalah **kontrak target 1.0.0**, bukan daftar fitur yang sudah dikirim. Bagian berlabel **baseline** menjelaskan irisan kode yang tersedia saat ini; **wajib** menjelaskan syarat rilis; **usulan** bisa diganti setelah ditinjau.
+Pemilik keputusan produk: **Yusril**. [Progress](progress.md) adalah sumber status implementasi dan bukti, sedangkan [handoff](handoff.md) adalah sumber urutan kerja berikutnya. Bagian berlabel **runtime** atau **baseline** menjelaskan irisan kode yang tersedia. Bagian **target 1.0.0** tetap kontrak penerimaan, bukan daftar fitur yang sudah dikirim; **usulan** bisa diganti setelah ditinjau.
+
+**Mulai di sini:** [pakai lima dashboard](user-guide.md) · [siapkan lingkungan](deployment.md) · [verifikasi perubahan](testing.md) · [lanjutkan Task 14](handoff.md#task-14-berikutnya-unggah-teks-dan-pratinjau-chunk-rag). Untuk rute web yang ada, lihat [registri runtime](dashboards.md#registri-runtime); [OpenAPI v1](api.yaml) tidak mendeskripsikan rute web ini.
 
 | Area | Dokumen | Keputusan yang dapat diambil |
 |---|---|---|
@@ -11,7 +13,7 @@ Pemilik keputusan produk: **Yusril**. Mulai dari [progress](progress.md) untuk m
 | Bahasa | [Pedoman ID/EN](localization.md) | Kunci terjemahan, naskah tindakan, label pembaca layar, angka dan batas tanggal lokal. |
 | Katalog | [Dashboard](dashboards.md) · [Modul kerja](modules.md) · [Alur domain](domain-flows.md) | Halaman, KPI, slug, izin dan contoh keterlacakan angka sampai record. |
 | Angka dashboard | [Kamus metrik](metrics.md) | Rumus, unit, kohor, cutoff, nol vs tidak tersedia dan drill-down untuk RAG, E-Commerce dan Deep Learning. |
-| Situs publik | [Brief landing](landing-page.md) · [DESIGN.md](DESIGN.md) · [SEO](seo.md) | Konten publik, CTA, tampilan dan aturan pengindeksan tanpa membuka admin. |
+| Situs publik | [Brief landing](landing-page.md) · [DESIGN.md](DESIGN.md) · [SEO](seo.md) · [Bukti prototipe](preview/verification.md) | Konten publik, CTA, tampilan dan aturan pengindeksan tanpa membuka admin. |
 | Sistem | [Arsitektur & panduan ekstensi](architecture.md) · [Keputusan desain](decisions/0001-foundation.md) | Batas modul, pemilik state, aliran permintaan, penambahan dashboard/menu/widget. |
 | Data dan antarmuka | [Database & ERD](database.md) · [OpenAPI v1 (YAML)](api.yaml) · [Konfigurasi](configuration.md) | Integritas relasi, kontrak jaringan, prioritas setting serta pemisahan secret. |
 | Akses | [Keamanan & privasi](security.md) | Policy, role, cakupan record, audit, unggahan, ekspor, siklus hidup data. |
@@ -23,7 +25,7 @@ Pemilik keputusan produk: **Yusril**. Mulai dari [progress](progress.md) untuk m
 
 1. Untuk alur pertama, baca kebutuhan → galeri → izin → database/API → tes `AT-01` sampai `AT-05`. Jangan mulai dengan membuat ratusan link sidebar.
 2. Untuk batch domain, pilih satu baris dashboard dan modul, ikuti data contoh di alur domain, tetapkan aksi/izin dan fixture sebelum merancang KPI.
-3. Untuk review desain, pakai gambar pertama sebagai referensi komposisi dan gambar kedua sebagai peta konsep. Angka menu, nama pengguna dan data harus mengikuti registry/akun, bukan disalin dari piksel. Jika ilustrasi bertentangan dengan spesifikasi tertulis, gunakan kontrak tertulis. Jika terdapat perbedaan antardokumen, perbaiki sumber kontrak di area terkait sebelum membuat implementasi.
+3. Untuk review desain, lihat [acuan visual](design-system.md) dan screenshot aktual di [progress](progress.md). Gambar konsep asli disebut di dokumen desain, tetapi tidak disertakan dalam clone. Angka menu, pengguna dan data mengikuti registry/akun. Jika ilustrasi bertentangan dengan kontrak tertulis, prioritaskan kontrak dan catat selisihnya.
 4. Untuk perubahan scope, catat alasan, dampak ke pengguna/data/izin, dokumen yang berubah, penanggung jawab, dan kriteria uji baru. Perubahan API yang merusak klien memerlukan versi atau masa transisi; keputusan arsitektur yang diganti tetap disimpan sebagai riwayat.
 5. Saat menyerahkan fitur, sertakan identifier requirement, route, policy, fixture, commit/build, hasil tes dan path bukti. Jangan menautkan hasil build sementara sebagai dokumentasi permanen atau menyimpan session cookie di artefak.
 

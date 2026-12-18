@@ -4,7 +4,7 @@
 
 Ini spesifikasi, bukan dokumentasi fitur yang sudah dirilis. Sediakan halaman setara di `/id/` dan `/en/`. Contoh berupa teks statis, bukan akun demo, tangkapan layar produksi, atau formulir. Keputusan visual ada di [DESIGN.md](DESIGN.md); aturan URL dan indeks ada di [seo.md](seo.md).
 
-**Buka prototipe lokal:** [Bahasa Indonesia](preview/index.html) atau [English](preview/en.html). Keduanya adalah HTML/CSS tanpa CDN atau JavaScript. Prototipe sengaja memakai `noindex`, tidak mengarang domain canonical, dan tidak menyediakan tautan Masuk sebelum Fortify tersedia. Ringkasan antrean adalah contoh cara YATU menghubungkan KPI dengan baris sumber, bukan pengganti galeri dashboard. Warna hijau-kertas hanya untuk contoh editorial publik; **shell aplikasi tetap lavender/ungu**. Salin pola ini ke Blade publik setelah domain dan endpoint login disepakati, bukan menayangkan folder `docs` sebagai web root.
+**Buka prototipe lokal:** [Bahasa Indonesia](preview/index.html) atau [English](preview/en.html). Keduanya HTML/CSS tanpa CDN atau JavaScript, memakai `noindex`, tanpa domain canonical rekaan atau tautan ke origin aplikasi. `/login` lokal tersedia melalui [runbook](deployment.md), tetapi belum dihubungkan dari prototipe. Ringkasan antrean menjelaskan hubungan KPI dengan baris sumber; shell aplikasi tetap lavender/ungu. [Bukti prototipe](preview/verification.md) bukan bukti landing produksi. Jangan menayangkan folder `docs` sebagai web root.
 
 ## Wireframe dan alur
 

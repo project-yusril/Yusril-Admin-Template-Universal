@@ -2,7 +2,7 @@
 
 **Status: spesifikasi target bagian 12.** Nama berkas dan kunci di bawah adalah kontrak implementasi, bukan hasil inspeksi instalasi. Default adalah profil contoh **lokal**, bukan rekomendasi production. [Kontrak API](api.yaml) menentukan bentuk data publik; [model PostgreSQL](database.md) menentukan tempat penyimpanan override. Frontend tidak menerima salinan konfigurasi server.
 
-**Baseline:** `config/yatu.php` memakai `YATU_LOGIN_RATE_LIMIT` (awal `5`, rentang 1–60) dan `YATU_DEMO_SEED_ENABLED` (awal `false`, aktif eksplisit saat seed). `config/dashboards.php` mendefinisikan dua entri dengan flag `enabled`; preset Showcase/Extended belum dibaca runtime. Lihat [deployment](deployment.md) untuk port lokal dan konfigurasi pengujian nyata.
+**Runtime:** `config/yatu.php` memakai `YATU_LOGIN_RATE_LIMIT` (awal `5`, rentang 1–60) dan `YATU_DEMO_SEED_ENABLED` (awal `false`, aktif eksplisit saat seed). Default dan rentang berbeda di tabel target tidak berlaku pada snapshot ini. `config/dashboards.php` mendefinisikan [lima entri](dashboards.md#registri-runtime) dengan flag `enabled`; preset Showcase/Extended belum dibaca runtime. Lihat [deployment](deployment.md) untuk port lokal dan konfigurasi pengujian nyata.
 
 ## Cara membaca kontrak
 

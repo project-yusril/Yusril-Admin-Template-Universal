@@ -1,6 +1,7 @@
 @import 'tailwindcss' source(none);
 @import './components/admin-shell.css';
 @import './components/template-gallery.css';
+@import './components/dashboard-preview.css';
 
 @source '../views';
 @source '../js';

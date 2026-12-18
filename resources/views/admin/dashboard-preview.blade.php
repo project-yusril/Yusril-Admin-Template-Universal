@@ -11,6 +11,14 @@
         </header>
 
         @if ($template['slug'] === 'rag-llm')
+            @php
+                $filterUrl = route('dashboards.show', ['slug' => $template['slug']]);
+                $hasFilters = ($documentFilters['document_q'] ?? '') !== '' || isset($documentFilters['document_status']);
+            @endphp
+            <nav aria-label="{{ __('RAG sections') }}" class="flex flex-wrap gap-x-5">
+                <a href="#documents" class="inline-flex min-h-11 items-center font-semibold text-primary-hover underline underline-offset-4">{{ __('Jump to documents') }}</a>
+                <a href="#source-search" class="inline-flex min-h-11 items-center font-semibold text-primary-hover underline underline-offset-4">{{ __('Jump to source search') }}</a>
+            </nav>
             <dl class="grid gap-3 sm:grid-cols-3">
                 @foreach ([__('Documents') => $data['documents']->count(), __('Ready documents') => $data['readyCount'], __('Indexed excerpts') => $data['chunkCount']] as $label => $value)
                     <div class="rounded-xl border border-divider bg-surface p-5"><dt class="text-secondary">{{ $label }}</dt><dd class="mt-1 text-2xl font-bold tabular-nums">{{ $value }}</dd></div>
@@ -19,6 +27,33 @@
             <section id="documents" aria-labelledby="documents-title" class="space-y-3 rounded-xl border border-divider bg-surface p-5">
                 <h2 id="documents-title" class="text-lg font-bold">{{ __('Documents') }}</h2>
                 <p class="text-secondary">{{ __('Inspect source excerpts from your account. No external model or index service is contacted.') }}</p>
+                <form method="GET" action="{{ $filterUrl }}#documents" class="yatu-preview-filter flex flex-wrap items-end gap-3">
+                    @include('admin.previews.context')
+                    @if ($ragSearch['query'] !== '')
+                        <input type="hidden" name="source_q" value="{{ $ragSearch['query'] }}">
+                        <input type="hidden" name="top_k" value="{{ $ragSearch['topK'] }}">
+                    @endif
+                    <label class="min-w-0 grow basis-48 text-sm font-semibold">
+                        {{ __('Document name') }}
+                        <input type="search" name="document_q" maxlength="100" value="{{ $documentFilters['document_q'] ?? '' }}" class="mt-1 rounded-lg border border-divider bg-surface px-3 font-normal">
+                    </label>
+                    <label class="min-w-0 grow basis-36 text-sm font-semibold">
+                        {{ __('Document status') }}
+                        <select name="document_status" class="mt-1 rounded-lg border border-divider bg-surface px-3 font-normal">
+                            <option value="">{{ __('All statuses') }}</option>
+                            @foreach (\App\Modules\Demo\DashboardPreview::DOCUMENT_STATUSES as $status)
+                                <option value="{{ $status }}" @selected(($documentFilters['document_status'] ?? null) === $status)>{{ __(ucfirst($status)) }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <x-yatu.button type="submit">{{ __('Filter documents') }}</x-yatu.button>
+                    @if ($hasFilters)
+                        <a class="inline-flex min-h-11 items-center font-semibold text-primary-hover underline underline-offset-4" href="{{ route('dashboards.show', ['slug' => $template['slug'], ...$context, ...array_intersect_key($ragParams, array_flip(['source_q', 'top_k']))]) }}#documents">{{ __('Clear document filters') }}</a>
+                    @endif
+                </form>
+                @if ($errors->hasAny(['document_q', 'document_status']))
+                    <p role="alert" class="rounded-lg bg-canvas p-4 text-content">{{ $errors->first('document_q') ?: $errors->first('document_status') }}</p>
+                @endif
                 @forelse ($data['documents'] as $document)
                     <details class="rounded-lg border border-divider p-3 open:bg-canvas">
                         <summary class="min-h-10 cursor-pointer break-words py-2 font-semibold">{{ $document->filename }} · {{ ucfirst($document->status) }}</summary>
@@ -35,13 +70,20 @@
                         </ol>
                     </details>
                 @empty
-                    <p class="rounded-lg bg-canvas p-4 text-secondary">{{ __('No demo documents have been loaded for this account.') }}</p>
+                    <p class="rounded-lg bg-canvas p-4 text-secondary">{{ $hasFilters ? __('No documents match these filters.') : __('No demo documents have been loaded for this account.') }}</p>
                 @endforelse
             </section>
+            @include('admin.previews.rag-search')
+        @elseif ($template['slug'] === 'deep-learning')
+            @include('admin.previews.deep-learning')
+        @elseif ($template['slug'] === 'academic')
+            @include('admin.previews.academic')
+        @elseif ($template['slug'] === 'custom')
+            @include('admin.previews.custom')
         @else
             @php($money = static fn ($value) => 'Rp'.number_format($value, 0, ',', '.'))
-            <dl class="grid gap-3 sm:grid-cols-3">
-                @foreach ([__('Net goods revenue') => $money($data['netGoods']), __('Net cash') => $money($data['netCash']), __('Paid orders') => $data['orders']->count()] as $label => $value)
+            <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                @foreach ([__('Net goods revenue') => $money($data['netGoods']), __('Net cash') => $money($data['netCash']), __('Paid orders') => $data['orders']->count(), __('Average order value (AOV)') => $data['aov'] === null ? '—' : $money($data['aov']), __('Returned units') => $data['returnedUnits']] as $label => $value)
                     <div class="rounded-xl border border-divider bg-surface p-5"><dt class="text-secondary">{{ $label }}</dt><dd class="mt-1 text-2xl font-bold tabular-nums">{{ $value }}</dd></div>
                 @endforeach
             </dl>

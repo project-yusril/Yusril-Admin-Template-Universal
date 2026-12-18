@@ -1,5 +1,7 @@
 # Kebutuhan produk dan batas rilis
 
+**Snapshot Task 13:** login/logout, lima template yang disaring izin, Preview/Cancel/Apply, favorit, halaman awal dan layout Custom per akun tersedia dalam [registri runtime](dashboards.md#registri-runtime). Ketika default tersimpan tidak tersedia, aplikasi memilih galeri berizin atau Overview; belum ada UI untuk menonaktifkan modul. Preferensi tema/bahasa, enam alur domain penuh, dan operasi rilis masih target. Lihat [bukti implementasi](progress.md) dan [batch berikutnya](handoff.md).
+
 ## Masalah yang dipecahkan
 
 Pengembang perlu satu fondasi admin untuk beberapa jenis aplikasi tanpa merakit ulang autentikasi, navigasi, tabel dan aksesibilitas. Yusril perlu membandingkan dashboard sebelum menjadikannya halaman awal, bukan memasang aplikasi atau mengubah konfigurasi organisasi setiap kali memilih kartu. Operator perlu bisa menelusuri angka ringkasan ke record yang menyusunnya.

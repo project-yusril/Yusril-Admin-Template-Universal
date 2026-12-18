@@ -1,10 +1,10 @@
-.yatu-admin-main :where(#documents, #orders, #inventory) {
+.yatu-admin-main :where(#documents, #orders, #inventory, #runs, #checkpoint, #schedule, #schedule-check, #layout, #source-search) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
     scroll-margin-block-start: calc(var(--yatu-admin-topbar-height, 4rem) + 1rem);
 }
 
-.yatu-admin-main :where(#documents, #orders, #inventory):target {
+.yatu-admin-main :where(#documents, #orders, #inventory, #runs, #checkpoint, #schedule, #schedule-check, #layout, #source-search):target {
     border-color: var(--yatu-focus);
 }
 
@@ -23,3 +23,33 @@
     padding-inline-start: .75rem;
     white-space: pre-wrap;
 }
+
+.yatu-preview-filter :is(input, select) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    scroll-margin-block-start: calc(var(--yatu-admin-topbar-height, 4rem) + .5rem);
+}
+
+.yatu-loss-train { --yatu-series: var(--yatu-hover); }
+.yatu-loss-validation { --yatu-series: #0f766e; }
+.yatu-loss-rate { --yatu-series: #334155; }
+
+.yatu-loss-key {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.yatu-loss-key::before {
+    content: '';
+    inline-size: 1.25rem;
+    border-block-start: .15rem solid var(--yatu-series);
+}
+
+.yatu-loss-key.yatu-loss-validation::before { border-block-start-style: dashed; }
+.yatu-loss-chart text { font-size: 11px; fill: var(--yatu-secondary); }
+.yatu-loss-chart line[class] { stroke: var(--yatu-series); }
+.yatu-loss-chart line.yatu-loss-validation { stroke-dasharray: 5 4; }
+.yatu-loss-chart circle[class] { fill: var(--yatu-series); }
+.yatu-loss-chart a:hover circle { stroke: var(--yatu-secondary); }

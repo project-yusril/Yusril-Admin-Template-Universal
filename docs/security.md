@@ -1,5 +1,9 @@
 # Keamanan, otorisasi dan privasi
 
+**Snapshot runtime:** login/logout Fortify dan throttle; Admin/Viewer melalui Spatie. `/admin/access` menolak akun tanpa izin dengan `403`; template nonaktif atau tidak diizinkan dan sumber RAG di luar scope mendapat `404`. Pencarian dan detail RAG memeriksa izin dashboard, pemilik, batch demo, status `ready`, versi dan potongan. Teks sumber di-escape. Query GET dapat tersimpan di riwayat browser; jangan masukkan data sensitif ke demo. Favorit, default dan layout Custom memakai scope akun aktif dengan CSRF; simpan layout mengecek izin sumber dan revisi. Lihat [rute runtime](dashboards.md#registri-runtime) dan [bukti regresi](progress.md).
+
+**Target rilis:** aturan di bawah mencakup Sanctum, MFA/recovery, verifikasi email, storage unggahan privat, manajemen sesi dan ekspor yang belum diterapkan. Untuk batch unggah berikutnya lihat [handoff](handoff.md#task-14-berikutnya-unggah-teks-dan-pratinjau-chunk-rag).
+
 ## Batas kepercayaan dan sumber data
 
 Landing dan aset contoh publik dipisah dari shell admin. Browser membawa input tidak tepercaya; semua validasi penentu berada di server. Cookie session bersifat rahasia; CSRF melindungi mutasi sesi, bukan pengganti policy. Token Sanctum memiliki ability terbatas **dan** harus lolos policy. Session cookie first-party/stateful Sanctum memakai proteksi CSRF Laravel. Query model harus dibatasi sejak pengambilan, bukan mengambil semua data lalu menyembunyikannya di Blade.

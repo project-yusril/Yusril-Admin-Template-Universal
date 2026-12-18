@@ -1,6 +1,6 @@
 # Galeri Dashboard Templates: pilihan, pratinjau, dan halaman awal
 
-**Baseline saat ini:** [panduan pengguna](user-guide.md) dan [bukti task 6–9](progress.md). Di bawah ini adalah kontrak **target rilis**. Versi berjalan memakai GET untuk filter dan review (`confirm=1` tidak menulis), POST terpisah untuk favorit/Apply, serta dua thumbnail SVG ilustratif. Debounce asinkron, pagination, event kontrak, dan thumbnail berupa capture dashboard belum tersedia.
+**Runtime:** lima kartu dan thumbnail SVG ilustratif mengikuti [registri runtime](dashboards.md#registri-runtime). Filter dan review memakai GET (`confirm=1` tidak menulis); favorit dan Apply memakai POST terpisah. Semua Preview baca-saja, termasuk Custom yang memiliki editor terpisah. Lihat [panduan pengguna](user-guide.md) dan [bukti galeri awal](progress.md#task-69-dua-template-preview-dan-halaman-awal-2026-12-18). Bagian berikut adalah **target rilis**; debounce asinkron, pagination dan thumbnail berupa capture dashboard belum tersedia.
 
 **Handoff alur rilis 1.0.0.** Seleksi menjawab “template mana yang sedang saya lihat?”, Preview menjawab “seperti apa dashboard-nya?”, dan Use Template menjawab “di mana saya mulai setelah login?”. Hanya konfirmasi aksi terakhir yang boleh mengganti halaman awal. Favorit adalah preferensi terpisah. Rujuk [komposisi layar](design-system.md), [kontrak kartu dan event](components.md), serta [pengurangan gerak](motion.md).
 
